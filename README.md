@@ -82,6 +82,12 @@ python -m http.server 8080
 
 ---
 
+## Regra Fundamental de Deploy
+
+> **PROIBIDO DEPLOY NO FIREBASE HOSTING:** Este projeto **não deve** ser publicado no Firebase Hosting. A única hospedagem autorizada é o **GitHub Pages** (`https://jornalistadiogenesluna.github.io/censo_escolas_cariri/`).
+
+---
+
 ## Deploy no GitHub Pages
 
 - **Repositório oficial:** `https://github.com/jornalistadiogenesluna/censo_escolas_cariri`
@@ -90,24 +96,3 @@ python -m http.server 8080
 1. Envie os arquivos da raiz de `atlas-educacao-cariri/` para a raiz da branch `main` do repositório.
 2. No GitHub, acesse **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**.
 3. O workflow `.github/workflows/deploy-gh-pages.yml` publicará automaticamente a pasta `public/` a cada push na branch `main`.
-
----
-
-## Deploy no Firebase Hosting (Plano Spark — Gratuito)
-
-Este projeto é 100% estático (HTML/CSS/JS + JSON/GeoJSON) e **não exige plano Blaze nem Cloud Functions**.
-
-1. Instale a CLI do Firebase (caso ainda não tenha):
-   ```bash
-   npm install -g firebase-tools
-   ```
-2. Faça login e associe seu projeto Firebase Spark:
-   ```bash
-   firebase login
-   firebase use --add
-   ```
-   *(ou substitua `"SEU-PROJETO-FIREBASE-ID"` em `.firebaserc` pelo ID real do seu projeto).*
-3. Publique o Atlas:
-   ```bash
-   firebase deploy --only hosting
-   ```
