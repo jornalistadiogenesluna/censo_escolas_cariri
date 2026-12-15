@@ -72,7 +72,7 @@ def build_zip():
         for path in sorted(BASE_DIR.rglob("*")):
             if path.is_dir():
                 continue
-            if "__pycache__" in path.parts or path.suffix == ".pyc":
+            if "__pycache__" in path.parts or ".firebase" in path.parts or path.suffix == ".pyc":
                 continue
             arcname = Path(BASE_DIR.name) / path.relative_to(BASE_DIR)
             zf.write(path, arcname.as_posix())
