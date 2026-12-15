@@ -658,12 +658,12 @@ window.AtlasMap = (() => {
 
     const pinsHtml =
       pinStats && pinStats.total > 0
-        ? `<div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border);font-size:0.7rem;">
-            <div style="font-weight:800;margin-bottom:4px;">Pinos de Escolas (${fmtInt(pinStats.total)} · ${fmtInt(pinStats.gps)} GPS INEP)</div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border);font-size:0.64rem;line-height:1.25;">
+            <div style="font-weight:800;margin-bottom:2px;">Escolas (${fmtInt(pinStats.total)})</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
               <span><b style="color:#16a34a">●</b> Ativa</span>
-              <span><b style="color:#d97706">●</b> Paralisada</span>
-              <span><b style="color:#dc2626">●</b> Extinta</span>
+              <span><b style="color:#d97706">●</b> Paral.</span>
+              <span><b style="color:#dc2626">●</b> Ext.</span>
             </div>
           </div>`
         : "";

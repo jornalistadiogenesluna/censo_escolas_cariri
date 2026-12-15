@@ -685,6 +685,16 @@
       }, 180);
     });
 
+    const mobileSidebar = document.getElementById("map-sidebar");
+    const mobileOpenBtn = document.getElementById("btn-mobile-panel");
+    const mobileCloseBtn = document.getElementById("btn-mobile-close-panel");
+    if (mobileSidebar && mobileOpenBtn) {
+      mobileOpenBtn.addEventListener("click", () => mobileSidebar.classList.add("mobile-open"));
+    }
+    if (mobileSidebar && mobileCloseBtn) {
+      mobileCloseBtn.addEventListener("click", () => mobileSidebar.classList.remove("mobile-open"));
+    }
+
     document.getElementById("btn-map-back").addEventListener("click", () => {
       AtlasMap.goBack((prevMun) => {
         state.selectedMun = prevMun;

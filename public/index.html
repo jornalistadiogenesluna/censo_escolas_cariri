@@ -159,18 +159,24 @@
             <button id="btn-map-back" class="map-tool-btn" disabled title="Voltar ao nível anterior do mapa">↩ Voltar nível</button>
           </div>
 
+          <!-- Mobile-only Drawer Trigger -->
+          <button id="btn-mobile-panel" class="mobile-panel-fab" type="button">📊 Painel &amp; Ranking</button>
+
           <!-- Choropleth Legend -->
           <div id="map-legend" class="map-legend"></div>
         </div>
 
         <!-- Right Inspector Sidebar -->
-        <aside class="sidebar" aria-label="Painel de Detalhes">
+        <aside id="map-sidebar" class="sidebar" aria-label="Painel de Detalhes">
           <div class="sidebar-header">
             <div>
               <h2 id="sidebar-title">Região do Cariri</h2>
               <div id="sidebar-meta" class="sidebar-meta">Carregando dados...</div>
             </div>
-            <button id="btn-clear-mun" class="btn" style="display:none;">✕ Todos</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="btn-clear-mun" class="btn" style="display:none;">✕ Todos</button>
+              <button id="btn-mobile-close-panel" class="btn mobile-close-panel" type="button">✕ Mapa</button>
+            </div>
           </div>
 
           <div class="sidebar-body">

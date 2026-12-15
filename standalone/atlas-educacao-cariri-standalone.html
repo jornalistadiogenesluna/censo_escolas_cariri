@@ -1183,6 +1183,11 @@ table.data-table tbody tr.clickable {
   background: var(--accent-soft);
 }
 
+.mobile-panel-fab,
+.mobile-close-panel {
+  display: none;
+}
+
 .control-right-mobile {
   display: flex;
   align-items: center;
@@ -1254,27 +1259,27 @@ table.data-table tbody tr.clickable {
   .app-header {
     height: auto;
     flex-wrap: wrap;
-    padding: 8px 12px;
-    gap: 8px;
+    padding: 7px 10px;
+    gap: 6px;
   }
   .brand {
     flex: 1 1 auto;
   }
   .brand-mark {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
   .brand-text h1 {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
     white-space: normal;
   }
   .header-actions {
-    gap: 6px;
+    gap: 5px;
   }
   .icon-btn {
-    height: 32px;
+    height: 30px;
     padding: 0 8px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
   .nav-tabs {
     width: 100%;
@@ -1286,13 +1291,13 @@ table.data-table tbody tr.clickable {
     display: none;
   }
   .nav-tab {
-    padding: 7px 11px;
-    font-size: 0.76rem;
-    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    min-height: 32px;
   }
 
   .control-bar {
-    padding: 6px 10px;
+    padding: 5px 10px;
     gap: 6px;
   }
   .control-filters {
@@ -1301,7 +1306,6 @@ table.data-table tbody tr.clickable {
     order: 2;
     padding-top: 6px;
     border-top: 1px solid var(--border);
-    display: none;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
@@ -1313,8 +1317,8 @@ table.data-table tbody tr.clickable {
   }
   .control-filters select {
     width: 100%;
-    min-height: 36px;
-    font-size: 0.78rem;
+    min-height: 34px;
+    font-size: 0.76rem;
   }
   .control-right-mobile {
     width: 100%;
@@ -1324,15 +1328,18 @@ table.data-table tbody tr.clickable {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-height: 34px;
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 0.74rem;
   }
   .timeline-box {
     flex: 1;
     justify-content: flex-end;
-    max-width: 260px;
+    max-width: 245px;
+    padding: 3px 8px;
   }
   .year-slider {
-    width: 96px;
+    width: 90px;
     flex: 1;
   }
 
@@ -1342,19 +1349,33 @@ table.data-table tbody tr.clickable {
     overflow: hidden;
   }
   .map-layout {
+    position: relative;
     flex-direction: column;
     height: 100%;
   }
   .map-stage {
-    flex: 1 1 56%;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 100%;
     min-height: 0;
   }
   .sidebar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
-    flex: 0 0 44%;
-    min-height: 0;
+    height: 68%;
+    z-index: 650;
     border-left: none;
-    border-top: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 14px 14px 0 0;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(105%);
+    transition: transform 0.25s ease;
+  }
+  .sidebar.mobile-open {
+    transform: translateY(0);
   }
   .sidebar-body {
     overflow-y: auto;
@@ -1365,22 +1386,60 @@ table.data-table tbody tr.clickable {
     min-height: 185px;
     max-height: 240px;
   }
+  .mobile-panel-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    position: absolute;
+    bottom: 34px;
+    left: 10px;
+    z-index: 520;
+    background: var(--primary);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+  .mobile-close-panel {
+    display: inline-flex;
+    padding: 5px 9px;
+    font-size: 0.74rem;
+  }
   .map-kpi-strip {
     display: none;
   }
   .map-legend {
-    bottom: 10px;
-    right: 10px;
-    padding: 8px 10px;
-    min-width: 170px;
-    max-width: 210px;
+    bottom: 8px;
+    right: 8px;
+    padding: 5px 7px;
+    min-width: 132px;
+    max-width: 156px;
+    border-radius: 8px;
   }
   .legend-title {
-    font-size: 0.7rem;
+    font-size: 0.63rem;
+    line-height: 1.15;
+    margin-bottom: 1px;
+  }
+  .legend-subtitle {
+    display: none;
   }
   .legend-item {
-    font-size: 0.67rem;
+    font-size: 0.61rem;
     margin-bottom: 2px;
+    gap: 4px;
+  }
+  .legend-swatch {
+    width: 10px;
+    height: 8px;
+  }
+  .legend-count {
+    display: none;
   }
   .table-wrap {
     -webkit-overflow-scrolling: touch;
@@ -1391,12 +1450,6 @@ table.data-table tbody tr.clickable {
   .control-bar.filters-open .control-filters {
     grid-template-columns: 1fr;
   }
-  .map-stage {
-    flex: 1 1 54%;
-  }
-  .sidebar {
-    flex: 0 0 46%;
-  }
   .stat-grid {
     gap: 5px;
   }
@@ -1404,20 +1457,17 @@ table.data-table tbody tr.clickable {
     font-size: 0.94rem;
   }
   .map-legend {
-    max-width: 165px;
-    min-width: 145px;
-    padding: 6px 8px;
-  }
-  .legend-count {
-    display: none;
+    max-width: 142px;
+    min-width: 120px;
+    padding: 5px 6px;
   }
   .map-tools {
     top: 8px;
     right: 8px;
   }
   .map-tool-btn {
-    padding: 6px 9px;
-    font-size: 0.72rem;
+    padding: 5px 9px;
+    font-size: 0.71rem;
   }
   .table-toolbar .control-group,
   .table-toolbar input,
@@ -1562,18 +1612,24 @@ table.data-table tbody tr.clickable {
             <button id="btn-map-back" class="map-tool-btn" disabled title="Voltar ao nível anterior do mapa">↩ Voltar nível</button>
           </div>
 
+          <!-- Mobile-only Drawer Trigger -->
+          <button id="btn-mobile-panel" class="mobile-panel-fab" type="button">📊 Painel &amp; Ranking</button>
+
           <!-- Choropleth Legend -->
           <div id="map-legend" class="map-legend"></div>
         </div>
 
         <!-- Right Inspector Sidebar -->
-        <aside class="sidebar" aria-label="Painel de Detalhes">
+        <aside id="map-sidebar" class="sidebar" aria-label="Painel de Detalhes">
           <div class="sidebar-header">
             <div>
               <h2 id="sidebar-title">Região do Cariri</h2>
               <div id="sidebar-meta" class="sidebar-meta">Carregando dados...</div>
             </div>
-            <button id="btn-clear-mun" class="btn" style="display:none;">✕ Todos</button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="btn-clear-mun" class="btn" style="display:none;">✕ Todos</button>
+              <button id="btn-mobile-close-panel" class="btn mobile-close-panel" type="button">✕ Mapa</button>
+            </div>
           </div>
 
           <div class="sidebar-body">
@@ -2490,12 +2546,12 @@ window.AtlasMap = (() => {
 
     const pinsHtml =
       pinStats && pinStats.total > 0
-        ? `<div style="margin-top:8px;padding-top:7px;border-top:1px solid var(--border);font-size:0.7rem;">
-            <div style="font-weight:800;margin-bottom:4px;">Pinos de Escolas (${fmtInt(pinStats.total)} · ${fmtInt(pinStats.gps)} GPS INEP)</div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border);font-size:0.64rem;line-height:1.25;">
+            <div style="font-weight:800;margin-bottom:2px;">Escolas (${fmtInt(pinStats.total)})</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
               <span><b style="color:#16a34a">●</b> Ativa</span>
-              <span><b style="color:#d97706">●</b> Paralisada</span>
-              <span><b style="color:#dc2626">●</b> Extinta</span>
+              <span><b style="color:#d97706">●</b> Paral.</span>
+              <span><b style="color:#dc2626">●</b> Ext.</span>
             </div>
           </div>`
         : "";
@@ -3760,6 +3816,16 @@ window.AtlasGemini = (() => {
         }
       }, 180);
     });
+
+    const mobileSidebar = document.getElementById("map-sidebar");
+    const mobileOpenBtn = document.getElementById("btn-mobile-panel");
+    const mobileCloseBtn = document.getElementById("btn-mobile-close-panel");
+    if (mobileSidebar && mobileOpenBtn) {
+      mobileOpenBtn.addEventListener("click", () => mobileSidebar.classList.add("mobile-open"));
+    }
+    if (mobileSidebar && mobileCloseBtn) {
+      mobileCloseBtn.addEventListener("click", () => mobileSidebar.classList.remove("mobile-open"));
+    }
 
     document.getElementById("btn-map-back").addEventListener("click", () => {
       AtlasMap.goBack((prevMun) => {
