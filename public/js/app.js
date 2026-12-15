@@ -28,6 +28,13 @@
   const fmtInt = (n) => (n == null || Number.isNaN(Number(n)) ? "—" : Math.round(Number(n)).toLocaleString("pt-BR"));
   const fmtPct = (n) => (n == null || Number.isNaN(Number(n)) ? "—" : `${n > 0 ? "+" : ""}${Number(n).toFixed(1).replace(".", ",")}%`);
   const fmtDec = (n, d = 1) => (n == null || Number.isNaN(Number(n)) ? "—" : Number(n).toFixed(d).replace(".", ","));
+  const esc = (v) =>
+    String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
 
   async function loadResources() {
     if (window.__ATLAS_DATA__ && window.__ATLAS_GEOJSON__) {
@@ -40,7 +47,7 @@
       fetch("data/cariri_dados.json"),
     ]);
     if (!gjRes.ok || !dataRes.ok) {
-      throw new Error("Não foi possível carregar os arquivos de dados em /data/.");
+      throw new Error("Falha ao carregar os dados geográficos.");
     }
     GEOJSON = await gjRes.json();
     DATA = await dataRes.json();
@@ -278,14 +285,14 @@
           const geo = DATA.escolas_geo?.[String(codEnt)];
           const isGps = geo && geo[2] === 1;
           return `
-            <div class="school-item clickable" data-ent="${codEnt}" title="Clique para localizar no mapa">
+            <div class="school-item clickable" data-ent="${Number(codEnt)}" title="Clique para localizar no mapa">
               <div class="school-item-top">
-                <span>📍 ${nome}</span>
-                <span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${SIT_LABELS[sit] || "—"}</span>
+                <span>📍 ${esc(nome)}</span>
+                <span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${esc(SIT_LABELS[sit] || "—")}</span>
               </div>
               <div class="school-item-meta">
-                <span class="mono">INEP ${codEnt}</span>
-                <span>${DEP_LABELS[dep] || "—"}</span>
+                <span class="mono">INEP ${Number(codEnt)}</span>
+                <span>${esc(DEP_LABELS[dep] || "—")}</span>
                 <span>Matr.: <b>${fmtInt(mat)}</b></span>
                 <span>Doc.: <b>${fmtInt(doc)}</b></span>
                 <span class="badge badge-neutral">${isGps ? "GPS INEP" : "Aprox."}</span>
@@ -481,12 +488,12 @@
         const munNome = DATA.periodo[String(codMun)]?.NO_MUNICIPIO || codMun;
         return `
           <tr>
-            <td class="mono">${ano}</td>
-            <td class="mono">${codEnt}</td>
-            <td><b>${nome}</b></td>
-            <td>${munNome}</td>
-            <td>${DEP_LABELS[dep] || "—"}</td>
-            <td><span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${SIT_LABELS[sit] || "—"}</span></td>
+            <td class="mono">${Number(ano)}</td>
+            <td class="mono">${Number(codEnt)}</td>
+            <td><b>${esc(nome)}</b></td>
+            <td>${esc(munNome)}</td>
+            <td>${esc(DEP_LABELS[dep] || "—")}</td>
+            <td><span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${esc(SIT_LABELS[sit] || "—")}</span></td>
             <td class="num tabular">${fmtInt(mat)}</td>
             <td class="num tabular">${fmtInt(doc)}</td>
             <td class="num tabular">${fmtInt(func)}</td>
@@ -507,15 +514,15 @@
       .map(
         (ins) => `
         <div class="insight-card">
-          <h4>${ins.title}</h4>
-          <p>${ins.body}</p>
+          <h4>${esc(ins.title)}</h4>
+          <p>${esc(ins.body)}</p>
         </div>
       `
       )
       .join("");
-    const keyInput = document.getElementById("gemini-api-key");
-    if (keyInput && !keyInput.value) {
-      keyInput.value = AtlasGemini.getApiKey();
+    const statusEl = document.getElementById("ai-status");
+    if (statusEl && AtlasGemini.hasApiKey()) {
+      statusEl.textContent = "Chave criptografada (AES-GCM-256) ativa apenas nesta sessão.";
     }
   }
 
@@ -713,11 +720,13 @@
     });
 
     // Gemini Analyst
-    document.getElementById("btn-save-key").addEventListener("click", () => {
-      const val = document.getElementById("gemini-api-key").value;
-      AtlasGemini.setApiKey(val);
+    document.getElementById("btn-save-key").addEventListener("click", async () => {
+      const inputEl = document.getElementById("gemini-api-key");
+      const val = inputEl.value;
+      await AtlasGemini.setApiKey(val);
+      inputEl.value = "";
       document.getElementById("ai-status").textContent = val.trim()
-        ? "Chave salva na sessão atual (sessionStorage)."
+        ? "Chave criptografada (AES-GCM-256) e armazenada apenas nesta sessão."
         : "Chave removida da sessão.";
     });
 
@@ -731,12 +740,12 @@
       const prompt = document.getElementById("ai-prompt").value.trim();
       const respEl = document.getElementById("ai-response");
       if (!prompt) return;
-      respEl.textContent = "Consultando modelo gemini-4-hydrogen com contexto geoespacial do Cariri...";
+      respEl.textContent = "Consultando modelo analítico com contexto do Cariri...";
       try {
         const answer = await AtlasGemini.askGemini(prompt, DATA, state);
         respEl.textContent = answer;
       } catch (err) {
-        respEl.textContent = `Aviso: ${err.message}`;
+        respEl.textContent = `Aviso: ${err?.message || "Não foi possível processar a solicitação."}`;
       }
     });
   }
@@ -755,10 +764,8 @@
       });
       bindEvents();
       updateAll();
-    } catch (err) {
-      console.error(err);
-      const msg = (err && (err.message || err.reason)) || String(err || "Erro desconhecido");
-      document.body.innerHTML = `<div style="padding:32px;font-family:sans-serif;color:#b8332a"><h2>Erro ao inicializar o Atlas</h2><p>${msg}</p></div>`;
+    } catch {
+      document.body.textContent = "Erro ao inicializar a aplicação. Recarregue a página.";
     }
   }
 

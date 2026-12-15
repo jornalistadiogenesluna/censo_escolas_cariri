@@ -346,11 +346,11 @@ window.AtlasCharts = (() => {
     });
   }
 
-  return {
+  return Object.freeze({
     renderSidebarChart,
     renderRegionalSeriesChart,
     renderInactivitySeriesChart,
     renderDependencyChart,
     renderRankingChart,
-  };
+  });
 })();

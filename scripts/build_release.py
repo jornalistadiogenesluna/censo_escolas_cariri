@@ -50,6 +50,12 @@ def build_standalone():
     )
     assert scripts_block in html, "Could not locate script block in index.html!"
 
+    # Allow inline scripts in standalone single-file HTML only
+    html = html.replace(
+        "script-src 'self' https://unpkg.com",
+        "script-src 'self' 'unsafe-inline' https://unpkg.com",
+    )
+
     inline_scripts = (
         f"  <script>\n"
         f"    window.__ATLAS_GEOJSON__ = {geojson_safe};\n"

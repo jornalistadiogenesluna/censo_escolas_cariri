@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self' https://generativelanguage.googleapis.com https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
   <meta name="description" content="Atlas geoespacial interativo das escolas rurais da Educação Básica nos 29 municípios da Região do Cariri (CE), com dados do Censo Escolar INEP 2016–2025." />
 
@@ -196,9 +198,8 @@
             </div>
 
             <div class="section-card sidebar-meta-card" style="color:var(--text-muted);">
-              <h3>Metadados Geoespaciais</h3>
-              <strong>Fonte:</strong> Censo Escolar INEP (2016–2025) · <code>tb_escolas_rurais_mapa</code> ·
-              <strong>SIG:</strong> EPSG:10857 → EPSG:4326 (QGIS/GDAL) · <strong>GPS:</strong> INEP/geobr.
+              <h3>Metadados</h3>
+              <strong>Fonte:</strong> Censo Escolar INEP (2016–2025) · Malha Municipal IBGE (WGS 84).
             </div>
           </div>
         </aside>
@@ -393,7 +394,7 @@
                 </span>
               </div>
               <div class="control-group">
-                <input id="gemini-api-key" type="password" placeholder="Cole sua Gemini API Key (opcional)" style="width:260px;" />
+                <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Cole sua chave de acesso (opcional)" style="width:260px;" />
                 <button id="btn-save-key" class="btn">Salvar na Sessão</button>
               </div>
             </div>

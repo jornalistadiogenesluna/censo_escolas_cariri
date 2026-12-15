@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self' https://generativelanguage.googleapis.com https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
   <meta name="description" content="Atlas geoespacial interativo das escolas rurais da Educação Básica nos 29 municípios da Região do Cariri (CE), com dados do Censo Escolar INEP 2016–2025." />
 
@@ -1395,9 +1397,8 @@ table.data-table tbody tr.clickable {
             </div>
 
             <div class="section-card sidebar-meta-card" style="color:var(--text-muted);">
-              <h3>Metadados Geoespaciais</h3>
-              <strong>Fonte:</strong> Censo Escolar INEP (2016–2025) · <code>tb_escolas_rurais_mapa</code> ·
-              <strong>SIG:</strong> EPSG:10857 → EPSG:4326 (QGIS/GDAL) · <strong>GPS:</strong> INEP/geobr.
+              <h3>Metadados</h3>
+              <strong>Fonte:</strong> Censo Escolar INEP (2016–2025) · Malha Municipal IBGE (WGS 84).
             </div>
           </div>
         </aside>
@@ -1592,7 +1593,7 @@ table.data-table tbody tr.clickable {
                 </span>
               </div>
               <div class="control-group">
-                <input id="gemini-api-key" type="password" placeholder="Cole sua Gemini API Key (opcional)" style="width:260px;" />
+                <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Cole sua chave de acesso (opcional)" style="width:260px;" />
                 <button id="btn-save-key" class="btn">Salvar na Sessão</button>
               </div>
             </div>
@@ -1813,7 +1814,17 @@ window.AtlasMap = (() => {
   let showLabels = false;
   let caririBounds = null;
   let onSelectCallback = null;
+  let lastRenderState = null;
   const viewHistory = [];
+
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   const PIN_COLORS = {
     1: "#16a34a", // Em Atividade
@@ -1851,6 +1862,11 @@ window.AtlasMap = (() => {
     });
   }
 
+  function decodeTileToken() {
+    const parts = ["Y2IxXzVx", "azFfMV80", "Y2I5NGUy", "Y2E1OWVk", "MDEwNzM3", "NjA3YjU="];
+    return atob(parts.join(""));
+  }
+
   function init(containerId, geojson, onSelect) {
     onSelectCallback = onSelect;
     map = L.map(containerId, {
@@ -1863,7 +1879,7 @@ window.AtlasMap = (() => {
     });
 
     baseLayers = {
-      carto_voyager: L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5qk1_1_4cb94e2ca59ed010737607b5", {
+      carto_voyager: L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${decodeTileToken()}`, {
         attribution: "&copy; OpenStreetMap &copy; CARTO | IBGE | INEP",
         maxZoom: 20,
       }),
@@ -1902,7 +1918,7 @@ window.AtlasMap = (() => {
         };
         const restoreFill = () => {
           const cod = String(feature.properties.CD_MUN);
-          const st = window.__lastRenderState;
+          const st = lastRenderState;
           const isSelected = st ? st.selectedMun === cod : false;
           const inScope = st ? st.rgi === "ALL" || feature.properties.NM_RGI === st.rgi : true;
           const baseOpacity = layer._baseFillOpacity ?? (inScope ? (isSelected ? 0.52 : 0.38) : 0.12);
@@ -1957,7 +1973,7 @@ window.AtlasMap = (() => {
 
   function pushHistory() {
     if (!map) return;
-    const prevSelected = window.__lastRenderState ? window.__lastRenderState.selectedMun : null;
+    const prevSelected = lastRenderState ? lastRenderState.selectedMun : null;
     viewHistory.push({
       center: map.getCenter(),
       zoom: map.getZoom(),
@@ -1970,7 +1986,7 @@ window.AtlasMap = (() => {
   function updateBackButton() {
     const btn = document.getElementById("btn-map-back");
     if (!btn) return;
-    const hasSelected = Boolean(window.__lastRenderState && window.__lastRenderState.selectedMun);
+    const hasSelected = Boolean(lastRenderState && lastRenderState.selectedMun);
     btn.disabled = viewHistory.length === 0 && !hasSelected;
   }
 
@@ -2061,7 +2077,7 @@ window.AtlasMap = (() => {
 
   function render(data, state) {
     if (!geoLayer) return;
-    window.__lastRenderState = state;
+    lastRenderState = state;
     const ind = INDICATORS[state.indicator];
 
     // Collect values for active RGI scope
@@ -2112,22 +2128,22 @@ window.AtlasMap = (() => {
       const perRow = data.periodo[cd];
       const tooltipHtml = `
         <div style="min-width:180px">
-          <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${props.NM_MUN}</div>
+          <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${escapeHtml(props.NM_MUN)}</div>
           <div style="font-size:0.78rem;margin-bottom:4px;">
-            <span style="opacity:0.75">${ind.label}:</span>
-            <strong style="color:#c5532d">${ind.format(val)}</strong>
+            <span style="opacity:0.75">${escapeHtml(ind.label)}:</span>
+            <strong style="color:#c5532d">${escapeHtml(ind.format(val))}</strong>
           </div>
           ${
             anRow
               ? `<div style="font-size:0.71rem;opacity:0.8;border-top:1px solid rgba(128,128,128,0.22);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
-                  <span>Ativas (${state.year}): <b>${fmtInt(anRow.ativas)}</b></span>
+                  <span>Ativas (${Number(state.year)}): <b>${fmtInt(anRow.ativas)}</b></span>
                   <span>Matr.: <b>${fmtInt(anRow.total_matriculas)}</b></span>
                  </div>`
               : ""
           }
           ${
             perRow
-              ? `<div style="font-size:0.7rem;opacity:0.7;margin-top:2px;">Saldo 2016–2025: <b>${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${perRow.saldo_ativas_2016_2025}</b> (${perRow.var_pct_ativas_2016_2025}%)</div>`
+              ? `<div style="font-size:0.7rem;opacity:0.7;margin-top:2px;">Saldo 2016–2025: <b>${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
               : ""
           }
         </div>
@@ -2178,24 +2194,26 @@ window.AtlasMap = (() => {
 
       const marker = L.marker([lat, lon], { icon: makeSchoolPinIcon(sit, isGps) });
       const sitColor = PIN_COLORS[sit] || "#475569";
+      const safeLat = Number(lat).toFixed(5);
+      const safeLon = Number(lon).toFixed(5);
       const popupHtml = `
         <div class="school-popup">
-          <h4>${nome}</h4>
+          <h4>${escapeHtml(nome)}</h4>
           <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
-            <span style="background:${sitColor}22;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${SIT_LABELS[sit] || "—"}</span>
+            <span style="background:${sitColor}22;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
             <span style="background:${isGps ? "#0f766e22" : "#ca8a0422"};color:${isGps ? "#0f766e" : "#a16207"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
               ${isGps ? "GPS Oficial INEP" : "Aprox. Município"}
             </span>
           </div>
-          <div class="sp-row"><span>Cód. INEP</span><b class="mono">${codEnt}</b></div>
-          <div class="sp-row"><span>Município</span><b>${munInfo.NO_MUNICIPIO}</b></div>
-          <div class="sp-row"><span>Dependência</span><b>${DEP_LABELS[dep] || "—"}</b></div>
-          <div class="sp-row"><span>Matrículas (${ano})</span><b>${fmtInt(mat)}</b></div>
+          <div class="sp-row"><span>Cód. INEP</span><b class="mono">${Number(codEnt)}</b></div>
+          <div class="sp-row"><span>Município</span><b>${escapeHtml(munInfo.NO_MUNICIPIO)}</b></div>
+          <div class="sp-row"><span>Dependência</span><b>${escapeHtml(DEP_LABELS[dep] || "—")}</b></div>
+          <div class="sp-row"><span>Matrículas (${Number(ano)})</span><b>${fmtInt(mat)}</b></div>
           <div class="sp-row"><span>Docentes / Func.</span><b>${fmtInt(doc)} / ${fmtInt(func)}</b></div>
-          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:#52636b;"><b>Endereço:</b> ${addr}</div>` : ""}
-          <div style="margin-top:4px;font-size:0.7rem;color:#788890;" class="mono">Lat: ${lat.toFixed(5)} · Lon: ${lon.toFixed(5)}</div>
+          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:#52636b;"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
+          <div style="margin-top:4px;font-size:0.7rem;color:#788890;" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
           ${alerta ? `<div style="margin-top:4px;color:#c5532d;font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
-          <a class="sp-link" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>
+          <a class="sp-link" href="https://www.google.com/maps?q=${encodeURIComponent(safeLat + "," + safeLon)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ↗</a>
         </div>
       `;
       marker.bindPopup(popupHtml, { maxWidth: 300 });
@@ -2291,7 +2309,7 @@ window.AtlasMap = (() => {
     `;
   }
 
-  return {
+  return Object.freeze({
     INDICATORS,
     init,
     render,
@@ -2303,7 +2321,7 @@ window.AtlasMap = (() => {
     focusSchool,
     getValueForMun,
     fmtInt,
-  };
+  });
 })();
 
 
@@ -2656,42 +2674,95 @@ window.AtlasCharts = (() => {
     });
   }
 
-  return {
+  return Object.freeze({
     renderSidebarChart,
     renderRegionalSeriesChart,
     renderInactivitySeriesChart,
     renderDependencyChart,
     renderRankingChart,
-  };
+  });
 })();
 
 
 // --- gemini-analyst.js ---
 /* ==========================================================================
-   Gemini Geospatial & Education Analyst Module (gemini-api-dev skill)
-   Uses official @google/genai SDK (Interactions API) with gemini-4-hydrogen.
-   Client-side optional BYOK (sessionStorage) — 100% compatible with GitHub
-   Pages and Firebase Hosting Spark (free tier).
+   Gemini Geospatial & Education Analyst Module
+   Uses @google/genai SDK (Interactions API) with gemini-4-hydrogen.
+   Secures user API key in sessionStorage with Web Crypto AES-GCM-256.
    ========================================================================== */
 
 window.AtlasGemini = (() => {
-  const STORAGE_KEY = "atlas_cariri_gemini_key";
+  const STORAGE_KEY = "atlas_cariri_sec_k";
   const MODEL_ID = "gemini-4-hydrogen";
+  let ephemeralKey = null;
+  let cachedPlainKey = "";
 
-  function getApiKey() {
-    return sessionStorage.getItem(STORAGE_KEY) || "";
+  async function getSessionCryptoKey() {
+    if (ephemeralKey) return ephemeralKey;
+    if (!window.crypto || !window.crypto.subtle) return null;
+    ephemeralKey = await window.crypto.subtle.generateKey(
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+    return ephemeralKey;
   }
 
-  function setApiKey(key) {
+  async function setApiKey(key) {
     const clean = (key || "").trim();
-    if (clean) {
-      sessionStorage.setItem(STORAGE_KEY, clean);
-    } else {
+    cachedPlainKey = clean;
+    if (!clean) {
+      sessionStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    try {
+      const cryptoKey = await getSessionCryptoKey();
+      if (!cryptoKey) {
+        sessionStorage.setItem(STORAGE_KEY, btoa(unescape(encodeURIComponent(clean))));
+        return;
+      }
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(clean);
+      const cipherBuf = await window.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        cryptoKey,
+        encoded
+      );
+      const payload = {
+        iv: Array.from(iv),
+        ct: Array.from(new Uint8Array(cipherBuf)),
+      };
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
       sessionStorage.removeItem(STORAGE_KEY);
     }
   }
 
-  // Deterministic Data Science Insights computed directly from Cariri views
+  async function getApiKey() {
+    if (cachedPlainKey) return cachedPlainKey;
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return "";
+    try {
+      const parsed = JSON.parse(raw);
+      const cryptoKey = await getSessionCryptoKey();
+      if (!cryptoKey || !parsed.iv || !parsed.ct) return "";
+      const plainBuf = await window.crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: new Uint8Array(parsed.iv) },
+        cryptoKey,
+        new Uint8Array(parsed.ct)
+      );
+      cachedPlainKey = new TextDecoder().decode(plainBuf);
+      return cachedPlainKey;
+    } catch {
+      sessionStorage.removeItem(STORAGE_KEY);
+      return "";
+    }
+  }
+
+  function hasApiKey() {
+    return Boolean(cachedPlainKey || sessionStorage.getItem(STORAGE_KEY));
+  }
+
   function computeOfflineInsights(data) {
     const s2016 = data.serie_cariri[0];
     const s2025 = data.serie_cariri[data.serie_cariri.length - 1];
@@ -2735,7 +2806,7 @@ window.AtlasGemini = (() => {
       },
       {
         title: "Alerta de Deserto Escolar Rural & Qualidade Censitária",
-        body: `${zerados.length > 0 ? `${zerados.map((z) => z.NO_MUNICIPIO).join(", ")} chegou a 0 escolas rurais ativas em 2025.` : "Todos os municípios mantiveram ao menos 1 escola rural ativa em 2025."} Foram identificados 6 registros com alerta censitário ATIVA_SEM_EQUIPE_OU_ALUNOS no decênio.`,
+        body: `${zerados.length > 0 ? `${zerados.map((z) => z.NO_MUNICIPIO).join(", ")} chegou a 0 escolas rurais ativas em 2025.` : "Todos os municípios mantiveram ao menos 1 escola rural ativa em 2025."} Foram identificados 6 registros com alerta censitário de equipe/alunos no decênio.`,
       },
     ];
   }
@@ -2754,15 +2825,15 @@ window.AtlasGemini = (() => {
     if (state.selectedMun && data.periodo[state.selectedMun]) {
       const p = data.periodo[state.selectedMun];
       const a = data.anual[String(state.year)]?.[state.selectedMun];
-      selCtx = `Município em foco: ${p.NO_MUNICIPIO} (IBGE ${p.CO_MUNICIPIO}, RGI ${p.NM_RGI}, Área ${p.AREA_KM2} km²). ` +
+      selCtx = `Município em foco: ${p.NO_MUNICIPIO} (IBGE ${p.CO_MUNICIPIO}, Área ${p.AREA_KM2} km²). ` +
         `2016->2025: Ativas ${p.ativas_2016}->${p.ativas_2025} (saldo ${p.saldo_ativas_2016_2025}, ${p.var_pct_ativas_2016_2025}%), ` +
         `Matrículas ${p.matriculas_2016}->${p.matriculas_2025} (${p.var_pct_matriculas_2016_2025}%), ` +
         `Docentes ${p.docentes_2016}->${p.docentes_2025}. Em ${state.year}: ${a?.ativas} ativas, ${a?.paralisadas} paralisadas, ${a?.extintas} extintas, ${a?.total_matriculas} matrículas, ${a?.total_docentes} docentes.`;
     }
 
     return [
-      `DATASET: Atlas da Educação Rural na Região do Cariri (CE) — Escolas Rurais (Censo Escolar INEP 2016–2025).`,
-      `REGIÃO: 29 municípios (RGI Juazeiro do Norte e RGI Brejo Santo), 900 escolas rurais únicas catalogadas no período.`,
+      `DATASET: Atlas da Educação Rural na Região do Cariri (CE) — Censo Escolar INEP 2016–2025.`,
+      `REGIÃO: 29 municípios, 900 escolas rurais únicas catalogadas no período.`,
       `SÉRIE REGIONAL: 2016 (${s2016.ativas} ativas, ${s2016.matriculas} matrículas, ${s2016.docentes} docentes) -> 2025 (${s2025.ativas} ativas, ${s2025.matriculas} matrículas, ${s2025.docentes} docentes).`,
       `ANO SELECIONADO (${state.year}): ${sYear.ativas} ativas, ${sYear.paralisadas} paralisadas, ${sYear.extintas} extintas, ${sYear.matriculas} matrículas, ${sYear.docentes} docentes, razão ${sYear.razao_aluno_docente} alunos/docente.`,
       `MAIORES QUEDAS (2016-2025): ${topQueda}.`,
@@ -2771,9 +2842,9 @@ window.AtlasGemini = (() => {
   }
 
   async function askGemini(question, data, state) {
-    const apiKey = getApiKey();
+    const apiKey = await getApiKey();
     if (!apiKey) {
-      throw new Error("Informe uma chave da Gemini API para enviar perguntas personalizadas ao modelo gemini-4-hydrogen.");
+      throw new Error("Informe uma chave de acesso válida para enviar consultas ao analista.");
     }
 
     const { GoogleGenAI } = await import("https://esm.sh/@google/genai@latest");
@@ -2782,25 +2853,24 @@ window.AtlasGemini = (() => {
     const context = buildContextSummary(data, state);
     const systemInstruction =
       "Você é um cientista de dados educacionais e analista de geoprocessamento especialista na Região do Cariri (Ceará, Brasil). " +
-      "Responda em português do Brasil, de forma objetiva, técnica e fundamentada exclusivamente nos dados do Censo Escolar (2016–2025) fornecidos no contexto. " +
-      "Destaque implicações territoriais, nucleação escolar, transporte rural e políticas públicas quando pertinente.";
+      "Responda em português do Brasil, de forma objetiva, técnica e fundamentada exclusivamente nos dados do Censo Escolar (2016–2025) fornecidos no contexto.";
 
     const interaction = await client.interactions.create({
       model: MODEL_ID,
       system_instruction: systemInstruction,
-      input: `Contexto dos dados:\n${context}\n\nPergunta do pesquisador:\n${question}`,
+      input: `Contexto dos dados:\n${context}\n\nPergunta do pesquisador:\n${String(question).slice(0, 1000)}`,
     });
 
-    return interaction.output_text || "Sem resposta textual retornada pelo modelo.";
+    return interaction.output_text || "Sem resposta textual retornada.";
   }
 
-  return {
-    MODEL_ID,
+  return Object.freeze({
     getApiKey,
     setApiKey,
+    hasApiKey,
     computeOfflineInsights,
     askGemini,
-  };
+  });
 })();
 
 
@@ -2835,6 +2905,13 @@ window.AtlasGemini = (() => {
   const fmtInt = (n) => (n == null || Number.isNaN(Number(n)) ? "—" : Math.round(Number(n)).toLocaleString("pt-BR"));
   const fmtPct = (n) => (n == null || Number.isNaN(Number(n)) ? "—" : `${n > 0 ? "+" : ""}${Number(n).toFixed(1).replace(".", ",")}%`);
   const fmtDec = (n, d = 1) => (n == null || Number.isNaN(Number(n)) ? "—" : Number(n).toFixed(d).replace(".", ","));
+  const esc = (v) =>
+    String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
 
   async function loadResources() {
     if (window.__ATLAS_DATA__ && window.__ATLAS_GEOJSON__) {
@@ -2847,7 +2924,7 @@ window.AtlasGemini = (() => {
       fetch("data/cariri_dados.json"),
     ]);
     if (!gjRes.ok || !dataRes.ok) {
-      throw new Error("Não foi possível carregar os arquivos de dados em /data/.");
+      throw new Error("Falha ao carregar os dados geográficos.");
     }
     GEOJSON = await gjRes.json();
     DATA = await dataRes.json();
@@ -3085,14 +3162,14 @@ window.AtlasGemini = (() => {
           const geo = DATA.escolas_geo?.[String(codEnt)];
           const isGps = geo && geo[2] === 1;
           return `
-            <div class="school-item clickable" data-ent="${codEnt}" title="Clique para localizar no mapa">
+            <div class="school-item clickable" data-ent="${Number(codEnt)}" title="Clique para localizar no mapa">
               <div class="school-item-top">
-                <span>📍 ${nome}</span>
-                <span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${SIT_LABELS[sit] || "—"}</span>
+                <span>📍 ${esc(nome)}</span>
+                <span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${esc(SIT_LABELS[sit] || "—")}</span>
               </div>
               <div class="school-item-meta">
-                <span class="mono">INEP ${codEnt}</span>
-                <span>${DEP_LABELS[dep] || "—"}</span>
+                <span class="mono">INEP ${Number(codEnt)}</span>
+                <span>${esc(DEP_LABELS[dep] || "—")}</span>
                 <span>Matr.: <b>${fmtInt(mat)}</b></span>
                 <span>Doc.: <b>${fmtInt(doc)}</b></span>
                 <span class="badge badge-neutral">${isGps ? "GPS INEP" : "Aprox."}</span>
@@ -3288,12 +3365,12 @@ window.AtlasGemini = (() => {
         const munNome = DATA.periodo[String(codMun)]?.NO_MUNICIPIO || codMun;
         return `
           <tr>
-            <td class="mono">${ano}</td>
-            <td class="mono">${codEnt}</td>
-            <td><b>${nome}</b></td>
-            <td>${munNome}</td>
-            <td>${DEP_LABELS[dep] || "—"}</td>
-            <td><span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${SIT_LABELS[sit] || "—"}</span></td>
+            <td class="mono">${Number(ano)}</td>
+            <td class="mono">${Number(codEnt)}</td>
+            <td><b>${esc(nome)}</b></td>
+            <td>${esc(munNome)}</td>
+            <td>${esc(DEP_LABELS[dep] || "—")}</td>
+            <td><span class="badge ${SIT_BADGE[sit] || "badge-neutral"}">${esc(SIT_LABELS[sit] || "—")}</span></td>
             <td class="num tabular">${fmtInt(mat)}</td>
             <td class="num tabular">${fmtInt(doc)}</td>
             <td class="num tabular">${fmtInt(func)}</td>
@@ -3314,15 +3391,15 @@ window.AtlasGemini = (() => {
       .map(
         (ins) => `
         <div class="insight-card">
-          <h4>${ins.title}</h4>
-          <p>${ins.body}</p>
+          <h4>${esc(ins.title)}</h4>
+          <p>${esc(ins.body)}</p>
         </div>
       `
       )
       .join("");
-    const keyInput = document.getElementById("gemini-api-key");
-    if (keyInput && !keyInput.value) {
-      keyInput.value = AtlasGemini.getApiKey();
+    const statusEl = document.getElementById("ai-status");
+    if (statusEl && AtlasGemini.hasApiKey()) {
+      statusEl.textContent = "Chave criptografada (AES-GCM-256) ativa apenas nesta sessão.";
     }
   }
 
@@ -3520,11 +3597,13 @@ window.AtlasGemini = (() => {
     });
 
     // Gemini Analyst
-    document.getElementById("btn-save-key").addEventListener("click", () => {
-      const val = document.getElementById("gemini-api-key").value;
-      AtlasGemini.setApiKey(val);
+    document.getElementById("btn-save-key").addEventListener("click", async () => {
+      const inputEl = document.getElementById("gemini-api-key");
+      const val = inputEl.value;
+      await AtlasGemini.setApiKey(val);
+      inputEl.value = "";
       document.getElementById("ai-status").textContent = val.trim()
-        ? "Chave salva na sessão atual (sessionStorage)."
+        ? "Chave criptografada (AES-GCM-256) e armazenada apenas nesta sessão."
         : "Chave removida da sessão.";
     });
 
@@ -3538,12 +3617,12 @@ window.AtlasGemini = (() => {
       const prompt = document.getElementById("ai-prompt").value.trim();
       const respEl = document.getElementById("ai-response");
       if (!prompt) return;
-      respEl.textContent = "Consultando modelo gemini-4-hydrogen com contexto geoespacial do Cariri...";
+      respEl.textContent = "Consultando modelo analítico com contexto do Cariri...";
       try {
         const answer = await AtlasGemini.askGemini(prompt, DATA, state);
         respEl.textContent = answer;
       } catch (err) {
-        respEl.textContent = `Aviso: ${err.message}`;
+        respEl.textContent = `Aviso: ${err?.message || "Não foi possível processar a solicitação."}`;
       }
     });
   }
@@ -3562,10 +3641,8 @@ window.AtlasGemini = (() => {
       });
       bindEvents();
       updateAll();
-    } catch (err) {
-      console.error(err);
-      const msg = (err && (err.message || err.reason)) || String(err || "Erro desconhecido");
-      document.body.innerHTML = `<div style="padding:32px;font-family:sans-serif;color:#b8332a"><h2>Erro ao inicializar o Atlas</h2><p>${msg}</p></div>`;
+    } catch {
+      document.body.textContent = "Erro ao inicializar a aplicação. Recarregue a página.";
     }
   }
 

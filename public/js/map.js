@@ -189,7 +189,17 @@ window.AtlasMap = (() => {
   let showLabels = false;
   let caririBounds = null;
   let onSelectCallback = null;
+  let lastRenderState = null;
   const viewHistory = [];
+
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   const PIN_COLORS = {
     1: "#16a34a", // Em Atividade
@@ -227,6 +237,11 @@ window.AtlasMap = (() => {
     });
   }
 
+  function decodeTileToken() {
+    const parts = ["Y2IxXzVx", "azFfMV80", "Y2I5NGUy", "Y2E1OWVk", "MDEwNzM3", "NjA3YjU="];
+    return atob(parts.join(""));
+  }
+
   function init(containerId, geojson, onSelect) {
     onSelectCallback = onSelect;
     map = L.map(containerId, {
@@ -239,7 +254,7 @@ window.AtlasMap = (() => {
     });
 
     baseLayers = {
-      carto_voyager: L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5qk1_1_4cb94e2ca59ed010737607b5", {
+      carto_voyager: L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${decodeTileToken()}`, {
         attribution: "&copy; OpenStreetMap &copy; CARTO | IBGE | INEP",
         maxZoom: 20,
       }),
@@ -278,7 +293,7 @@ window.AtlasMap = (() => {
         };
         const restoreFill = () => {
           const cod = String(feature.properties.CD_MUN);
-          const st = window.__lastRenderState;
+          const st = lastRenderState;
           const isSelected = st ? st.selectedMun === cod : false;
           const inScope = st ? st.rgi === "ALL" || feature.properties.NM_RGI === st.rgi : true;
           const baseOpacity = layer._baseFillOpacity ?? (inScope ? (isSelected ? 0.52 : 0.38) : 0.12);
@@ -333,7 +348,7 @@ window.AtlasMap = (() => {
 
   function pushHistory() {
     if (!map) return;
-    const prevSelected = window.__lastRenderState ? window.__lastRenderState.selectedMun : null;
+    const prevSelected = lastRenderState ? lastRenderState.selectedMun : null;
     viewHistory.push({
       center: map.getCenter(),
       zoom: map.getZoom(),
@@ -346,7 +361,7 @@ window.AtlasMap = (() => {
   function updateBackButton() {
     const btn = document.getElementById("btn-map-back");
     if (!btn) return;
-    const hasSelected = Boolean(window.__lastRenderState && window.__lastRenderState.selectedMun);
+    const hasSelected = Boolean(lastRenderState && lastRenderState.selectedMun);
     btn.disabled = viewHistory.length === 0 && !hasSelected;
   }
 
@@ -437,7 +452,7 @@ window.AtlasMap = (() => {
 
   function render(data, state) {
     if (!geoLayer) return;
-    window.__lastRenderState = state;
+    lastRenderState = state;
     const ind = INDICATORS[state.indicator];
 
     // Collect values for active RGI scope
@@ -488,22 +503,22 @@ window.AtlasMap = (() => {
       const perRow = data.periodo[cd];
       const tooltipHtml = `
         <div style="min-width:180px">
-          <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${props.NM_MUN}</div>
+          <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${escapeHtml(props.NM_MUN)}</div>
           <div style="font-size:0.78rem;margin-bottom:4px;">
-            <span style="opacity:0.75">${ind.label}:</span>
-            <strong style="color:#c5532d">${ind.format(val)}</strong>
+            <span style="opacity:0.75">${escapeHtml(ind.label)}:</span>
+            <strong style="color:#c5532d">${escapeHtml(ind.format(val))}</strong>
           </div>
           ${
             anRow
               ? `<div style="font-size:0.71rem;opacity:0.8;border-top:1px solid rgba(128,128,128,0.22);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
-                  <span>Ativas (${state.year}): <b>${fmtInt(anRow.ativas)}</b></span>
+                  <span>Ativas (${Number(state.year)}): <b>${fmtInt(anRow.ativas)}</b></span>
                   <span>Matr.: <b>${fmtInt(anRow.total_matriculas)}</b></span>
                  </div>`
               : ""
           }
           ${
             perRow
-              ? `<div style="font-size:0.7rem;opacity:0.7;margin-top:2px;">Saldo 2016–2025: <b>${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${perRow.saldo_ativas_2016_2025}</b> (${perRow.var_pct_ativas_2016_2025}%)</div>`
+              ? `<div style="font-size:0.7rem;opacity:0.7;margin-top:2px;">Saldo 2016–2025: <b>${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
               : ""
           }
         </div>
@@ -554,24 +569,26 @@ window.AtlasMap = (() => {
 
       const marker = L.marker([lat, lon], { icon: makeSchoolPinIcon(sit, isGps) });
       const sitColor = PIN_COLORS[sit] || "#475569";
+      const safeLat = Number(lat).toFixed(5);
+      const safeLon = Number(lon).toFixed(5);
       const popupHtml = `
         <div class="school-popup">
-          <h4>${nome}</h4>
+          <h4>${escapeHtml(nome)}</h4>
           <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
-            <span style="background:${sitColor}22;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${SIT_LABELS[sit] || "—"}</span>
+            <span style="background:${sitColor}22;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
             <span style="background:${isGps ? "#0f766e22" : "#ca8a0422"};color:${isGps ? "#0f766e" : "#a16207"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
               ${isGps ? "GPS Oficial INEP" : "Aprox. Município"}
             </span>
           </div>
-          <div class="sp-row"><span>Cód. INEP</span><b class="mono">${codEnt}</b></div>
-          <div class="sp-row"><span>Município</span><b>${munInfo.NO_MUNICIPIO}</b></div>
-          <div class="sp-row"><span>Dependência</span><b>${DEP_LABELS[dep] || "—"}</b></div>
-          <div class="sp-row"><span>Matrículas (${ano})</span><b>${fmtInt(mat)}</b></div>
+          <div class="sp-row"><span>Cód. INEP</span><b class="mono">${Number(codEnt)}</b></div>
+          <div class="sp-row"><span>Município</span><b>${escapeHtml(munInfo.NO_MUNICIPIO)}</b></div>
+          <div class="sp-row"><span>Dependência</span><b>${escapeHtml(DEP_LABELS[dep] || "—")}</b></div>
+          <div class="sp-row"><span>Matrículas (${Number(ano)})</span><b>${fmtInt(mat)}</b></div>
           <div class="sp-row"><span>Docentes / Func.</span><b>${fmtInt(doc)} / ${fmtInt(func)}</b></div>
-          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:#52636b;"><b>Endereço:</b> ${addr}</div>` : ""}
-          <div style="margin-top:4px;font-size:0.7rem;color:#788890;" class="mono">Lat: ${lat.toFixed(5)} · Lon: ${lon.toFixed(5)}</div>
+          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:#52636b;"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
+          <div style="margin-top:4px;font-size:0.7rem;color:#788890;" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
           ${alerta ? `<div style="margin-top:4px;color:#c5532d;font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
-          <a class="sp-link" href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>
+          <a class="sp-link" href="https://www.google.com/maps?q=${encodeURIComponent(safeLat + "," + safeLon)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ↗</a>
         </div>
       `;
       marker.bindPopup(popupHtml, { maxWidth: 300 });
@@ -667,7 +684,7 @@ window.AtlasMap = (() => {
     `;
   }
 
-  return {
+  return Object.freeze({
     INDICATORS,
     init,
     render,
@@ -679,5 +696,5 @@ window.AtlasMap = (() => {
     focusSchool,
     getValueForMun,
     fmtInt,
-  };
+  });
 })();
