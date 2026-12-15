@@ -1856,8 +1856,8 @@ window.AtlasMap = (() => {
     map.invalidateSize();
     const kpiVisible = window.innerWidth > 820;
     map.fitBounds(caririBounds, {
-      paddingTopLeft: [8, kpiVisible ? 72 : 10],
-      paddingBottomRight: [8, 10],
+      paddingTopLeft: [2, kpiVisible ? 64 : 4],
+      paddingBottomRight: [2, 4],
       animate: false,
     });
   }
@@ -1871,8 +1871,8 @@ window.AtlasMap = (() => {
     onSelectCallback = onSelect;
     map = L.map(containerId, {
       center: [-7.22, -39.48],
-      zoom: 9.5,
-      zoomSnap: 0.1,
+      zoom: 9.7,
+      zoomSnap: 0.05,
       zoomDelta: 0.5,
       zoomControl: true,
       preferCanvas: false,
@@ -1899,15 +1899,7 @@ window.AtlasMap = (() => {
     };
 
     baseLayers.esri_street.addTo(map);
-    const Scale25 = L.Control.Scale.extend({
-      _getRoundNum(num) {
-        const pow10 = Math.pow(10, (Math.floor(num) + "").length - 1);
-        let d = num / pow10;
-        d = d >= 10 ? 10 : d >= 5 ? 5 : d >= 3 ? 3 : d >= 2.5 ? 2.5 : d >= 2 ? 2 : 1;
-        return pow10 * d;
-      },
-    });
-    new Scale25({ metric: true, imperial: false, maxWidth: 130, position: "bottomleft" }).addTo(map);
+    L.control.scale({ metric: true, imperial: false, maxWidth: 155, position: "bottomleft" }).addTo(map);
 
     labelLayer = L.layerGroup();
     geoLayer = L.geoJSON(geojson, {
