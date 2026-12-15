@@ -428,7 +428,7 @@ select:focus, input:focus {
 /* Floating Map Tools (Bottom Left) */
 .map-tools {
   position: absolute;
-  bottom: 24px;
+  bottom: 36px;
   left: 12px;
   z-index: 500;
   display: flex;
@@ -442,19 +442,25 @@ select:focus, input:focus {
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 6px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.map-tool-btn:hover, .map-tool-btn.active {
+.map-tool-btn:hover:not(:disabled), .map-tool-btn.active {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.map-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Choropleth Legend (Bottom Right) */

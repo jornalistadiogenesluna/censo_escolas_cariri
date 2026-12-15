@@ -189,6 +189,7 @@ window.AtlasMap = (() => {
   let showLabels = false;
   let caririBounds = null;
   let onSelectCallback = null;
+  const viewHistory = [];
 
   const PIN_COLORS = {
     1: "#16a34a", // Em Atividade
@@ -322,11 +323,49 @@ window.AtlasMap = (() => {
           });
         },
       }).addTo(map);
+      schoolClusterLayer.on("clusterclick", () => pushHistory());
     } else {
       schoolClusterLayer = L.layerGroup().addTo(map);
     }
 
     return map;
+  }
+
+  function pushHistory() {
+    if (!map) return;
+    const prevSelected = window.__lastRenderState ? window.__lastRenderState.selectedMun : null;
+    viewHistory.push({
+      center: map.getCenter(),
+      zoom: map.getZoom(),
+      selectedMun: prevSelected,
+    });
+    if (viewHistory.length > 20) viewHistory.shift();
+    updateBackButton();
+  }
+
+  function updateBackButton() {
+    const btn = document.getElementById("btn-map-back");
+    if (!btn) return;
+    const hasSelected = Boolean(window.__lastRenderState && window.__lastRenderState.selectedMun);
+    btn.disabled = viewHistory.length === 0 && !hasSelected;
+  }
+
+  function goBack(onRestoreState) {
+    if (!map) return;
+    if (viewHistory.length > 0) {
+      const prev = viewHistory.pop();
+      map.setView(prev.center, prev.zoom, { animate: true, duration: 0.4 });
+      if (typeof onRestoreState === "function") {
+        onRestoreState(prev.selectedMun);
+      }
+      updateBackButton();
+      return;
+    }
+    fitCaririTight();
+    if (typeof onRestoreState === "function") {
+      onRestoreState(null);
+    }
+    updateBackButton();
   }
 
   function setBasemap(key) {
@@ -347,11 +386,14 @@ window.AtlasMap = (() => {
   }
 
   function resetZoom() {
+    viewHistory.length = 0;
     fitCaririTight();
+    updateBackButton();
   }
 
   function focusMunicipality(cdMun) {
     if (!geoLayer || !map) return;
+    pushHistory();
     const kpiVisible = window.innerWidth > 820;
     geoLayer.eachLayer((layer) => {
       if (String(layer.feature.properties.CD_MUN) === String(cdMun)) {
@@ -472,6 +514,7 @@ window.AtlasMap = (() => {
 
     const pinStats = renderSchoolPins(data, state);
     renderLegend(ind, breaks, classCounts, state, pinStats);
+    updateBackButton();
   }
 
   const DEP_LABELS = { 1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada" };
@@ -548,6 +591,7 @@ window.AtlasMap = (() => {
   function focusSchool(codEnt) {
     const marker = markersByCode[String(codEnt)];
     if (!marker || !map) return;
+    pushHistory();
     const latlng = marker.getLatLng();
     if (typeof schoolClusterLayer.zoomToShowLayer === "function") {
       schoolClusterLayer.zoomToShowLayer(marker, () => {
@@ -630,6 +674,7 @@ window.AtlasMap = (() => {
     setBasemap,
     toggleLabels,
     resetZoom,
+    goBack,
     focusMunicipality,
     focusSchool,
     getValueForMun,

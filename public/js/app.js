@@ -655,6 +655,13 @@
 
     document.getElementById("btn-play").addEventListener("click", togglePlay);
 
+    document.getElementById("btn-map-back").addEventListener("click", () => {
+      AtlasMap.goBack((prevMun) => {
+        state.selectedMun = prevMun;
+        updateAll();
+      });
+    });
+
     document.getElementById("btn-clear-mun").addEventListener("click", () => {
       state.selectedMun = null;
       AtlasMap.resetZoom();
