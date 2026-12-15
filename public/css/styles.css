@@ -1154,11 +1154,71 @@ table.data-table tbody tr.clickable {
   background: var(--accent-soft);
 }
 
-/* Responsive */
+.control-right-mobile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-filter-toggle {
+  display: none;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mobile-filter-toggle.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Responsive — Notebooks, Tablets & Mobile */
+@media (max-width: 1280px) {
+  .app-header {
+    height: 52px;
+    padding: 0 12px;
+    gap: 10px;
+  }
+  .brand-text h1 {
+    font-size: 0.98rem;
+  }
+  .brand-text p {
+    font-size: 0.67rem;
+  }
+  .nav-tab {
+    font-size: 0.75rem;
+    padding: 5px 9px;
+  }
+  .sidebar {
+    width: 350px;
+  }
+  .mini-kpi {
+    min-width: 106px;
+    padding: 6px 9px;
+  }
+  .mini-kpi .k-val {
+    font-size: 1rem;
+  }
+}
+
 @media (max-width: 1024px) {
   .grid-2 { grid-template-columns: 1fr; }
-  .sidebar { width: 350px; }
+  .sidebar { width: 315px; }
   .brand-text p { display: none; }
+  .control-bar {
+    padding: 6px 12px;
+  }
+  .page-scroll {
+    padding: 16px 16px 36px;
+  }
 }
 
 @media (max-width: 820px) {
@@ -1166,11 +1226,87 @@ table.data-table tbody tr.clickable {
     height: auto;
     flex-wrap: wrap;
     padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand {
+    flex: 1 1 auto;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .brand-text h1 {
+    font-size: 0.94rem;
+    white-space: normal;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .icon-btn {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.74rem;
   }
   .nav-tabs {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    padding: 7px 11px;
+    font-size: 0.76rem;
+    min-height: 34px;
+  }
+
+  .control-bar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .control-filters {
+    display: none;
+    width: 100%;
+    order: 2;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .control-bar.filters-open .control-filters {
+    display: grid;
+  }
+  .control-filters .field-label {
+    display: none;
+  }
+  .control-filters select {
+    width: 100%;
+    min-height: 36px;
+    font-size: 0.78rem;
+  }
+  .control-right-mobile {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mobile-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+  }
+  .timeline-box {
+    flex: 1;
+    justify-content: flex-end;
+    max-width: 260px;
+  }
+  .year-slider {
+    width: 96px;
+    flex: 1;
+  }
+
   .app-main {
     flex: 1 1 0;
     min-height: 0;
@@ -1181,17 +1317,85 @@ table.data-table tbody tr.clickable {
     height: 100%;
   }
   .map-stage {
-    flex: 1 1 58%;
+    flex: 1 1 56%;
     min-height: 0;
   }
   .sidebar {
     width: 100%;
-    flex: 0 0 42%;
+    flex: 0 0 44%;
     min-height: 0;
     border-left: none;
     border-top: 1px solid var(--border);
   }
+  .sidebar-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sidebar-body > .section-card.flex-fill {
+    flex: 0 0 auto;
+    min-height: 185px;
+    max-height: 240px;
+  }
   .map-kpi-strip {
     display: none;
+  }
+  .map-legend {
+    bottom: 10px;
+    right: 10px;
+    padding: 8px 10px;
+    min-width: 170px;
+    max-width: 210px;
+  }
+  .legend-title {
+    font-size: 0.7rem;
+  }
+  .legend-item {
+    font-size: 0.67rem;
+    margin-bottom: 2px;
+  }
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 520px) {
+  .control-bar.filters-open .control-filters {
+    grid-template-columns: 1fr;
+  }
+  .map-stage {
+    flex: 1 1 54%;
+  }
+  .sidebar {
+    flex: 0 0 46%;
+  }
+  .stat-grid {
+    gap: 5px;
+  }
+  .stat-card .s-val {
+    font-size: 0.94rem;
+  }
+  .map-legend {
+    max-width: 165px;
+    min-width: 145px;
+    padding: 6px 8px;
+  }
+  .legend-count {
+    display: none;
+  }
+  .map-tools {
+    top: 8px;
+    right: 8px;
+  }
+  .map-tool-btn {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+  .table-toolbar .control-group,
+  .table-toolbar input,
+  .table-toolbar select {
+    width: 100%;
+  }
+  .kpi-row-4 {
+    grid-template-columns: 1fr;
   }
 }

@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self' https://generativelanguage.googleapis.com https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
@@ -60,8 +60,8 @@
   </header>
 
   <!-- GLOBAL CONTROL BAR -->
-  <section class="control-bar" aria-label="Filtros e Linha do Tempo">
-    <div class="control-group">
+  <section id="control-bar" class="control-bar" aria-label="Filtros e Linha do Tempo">
+    <div class="control-group control-filters">
       <label class="field-label" for="sel-indicator">Indicador</label>
       <select id="sel-indicator">
         <option value="ativas">Escolas Rurais Ativas (anual)</option>
@@ -106,11 +106,14 @@
       </select>
     </div>
 
-    <div class="timeline-box">
-      <button id="btn-play" class="play-btn" title="Reproduzir série 2016–2025">&#9654;</button>
-      <span class="field-label">Ano</span>
-      <input id="year-slider" class="year-slider" type="range" min="2016" max="2025" step="1" value="2025" aria-label="Selecionar ano do Censo" />
-      <span id="year-display" class="year-badge">2025</span>
+    <div class="control-right-mobile">
+      <button id="btn-toggle-filters" class="mobile-filter-toggle" type="button" aria-expanded="false">⚙ Filtros</button>
+      <div class="timeline-box">
+        <button id="btn-play" class="play-btn" title="Reproduzir série 2016–2025">&#9654;</button>
+        <span class="field-label">Ano</span>
+        <input id="year-slider" class="year-slider" type="range" min="2016" max="2025" step="1" value="2025" aria-label="Selecionar ano do Censo" />
+        <span id="year-display" class="year-badge">2025</span>
+      </div>
     </div>
   </section>
 

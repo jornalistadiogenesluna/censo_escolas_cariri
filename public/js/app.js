@@ -662,6 +662,29 @@
 
     document.getElementById("btn-play").addEventListener("click", togglePlay);
 
+    const toggleFiltersBtn = document.getElementById("btn-toggle-filters");
+    const controlBarEl = document.getElementById("control-bar");
+    if (toggleFiltersBtn && controlBarEl) {
+      toggleFiltersBtn.addEventListener("click", () => {
+        const isOpen = controlBarEl.classList.toggle("filters-open");
+        toggleFiltersBtn.classList.toggle("active", isOpen);
+        toggleFiltersBtn.setAttribute("aria-expanded", String(isOpen));
+        setTimeout(() => {
+          if (!state.selectedMun) AtlasMap.resetZoom();
+        }, 80);
+      });
+    }
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.tab === "map" && !state.selectedMun) {
+          AtlasMap.resetZoom();
+        }
+      }, 180);
+    });
+
     document.getElementById("btn-map-back").addEventListener("click", () => {
       AtlasMap.goBack((prevMun) => {
         state.selectedMun = prevMun;
