@@ -34,9 +34,11 @@ def build_standalone():
     )
 
     # Inline CSS
-    html = html.replace(
-        '<link rel="stylesheet" href="css/styles.css" />',
-        f"<style>\n{css}\n</style>",
+    import re
+    html = re.sub(
+        r'<link rel="stylesheet" href="css/styles\.css[^"]*"\s*/?>',
+        lambda _: f"<style>\n{css}\n</style>",
+        html,
     )
 
     # Replace external app scripts with embedded data + bundled JS
