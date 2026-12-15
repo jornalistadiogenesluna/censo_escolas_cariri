@@ -1,5 +1,7 @@
 # Atlas da Educação Rural na Região do Cariri (2016–2025)
 
+[![Deploy Atlas do Cariri no GitHub Pages](https://github.com/jornalistadiogenesluna/censo_escolas_cariri/actions/workflows/deploy-gh-pages.yml/badge.svg)](https://github.com/jornalistadiogenesluna/censo_escolas_cariri/actions/workflows/deploy-gh-pages.yml)
+
 Web App cartográfico e analítico sobre a evolução das **escolas rurais da Educação Básica** nos **29 municípios da Região do Cariri (Ceará)** entre **2016 e 2025**, a partir dos microdados consolidados do Censo Escolar (INEP/MEC) e da malha municipal oficial (IBGE).
 
 ---
