@@ -70,6 +70,14 @@ def build_standalone():
     print(f"[HTML] Copied to workspace root: {ROOT_HTML_COPY}")
 
 
+def sync_docs():
+    docs_dir = BASE_DIR / "docs"
+    if docs_dir.exists():
+        shutil.rmtree(docs_dir)
+    shutil.copytree(PUBLIC_DIR, docs_dir)
+    print(f"[DOCS] Mirrored {PUBLIC_DIR.name}/ -> {docs_dir.name}/ for GitHub Pages /docs compatibility")
+
+
 def build_zip():
     if ZIP_OUT.exists():
         ZIP_OUT.unlink()
@@ -93,5 +101,6 @@ def build_zip():
 
 if __name__ == "__main__":
     build_standalone()
+    sync_docs()
     build_zip()
     print("[DONE] Release artifacts ready.")
