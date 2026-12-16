@@ -507,25 +507,6 @@
     document.getElementById("cat-next").disabled = state.catalogPage >= totalPages;
   }
 
-  function renderAnalystTab() {
-    const insights = AtlasGemini.computeOfflineInsights(DATA);
-    const grid = document.getElementById("offline-insights-grid");
-    grid.innerHTML = insights
-      .map(
-        (ins) => `
-        <div class="insight-card">
-          <h4>${esc(ins.title)}</h4>
-          <p>${esc(ins.body)}</p>
-        </div>
-      `
-      )
-      .join("");
-    const statusEl = document.getElementById("ai-status");
-    if (statusEl && AtlasGemini.hasApiKey()) {
-      statusEl.textContent = "Chave criptografada (AES-GCM-256) ativa apenas nesta sessão.";
-    }
-  }
-
   function downloadFile(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -586,7 +567,6 @@
     if (tabId === "analytics") renderAnalyticsTab();
     if (tabId === "ranking") renderRankingTab();
     if (tabId === "catalog") renderCatalogTab();
-    if (tabId === "analyst") renderAnalystTab();
     if (tabId === "map" && window.dispatchEvent) {
       setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
     }
@@ -750,36 +730,6 @@
     });
     document.getElementById("cat-next").addEventListener("click", () => {
       state.catalogPage++; renderCatalogTab();
-    });
-
-    // Gemini Analyst
-    document.getElementById("btn-save-key").addEventListener("click", async () => {
-      const inputEl = document.getElementById("gemini-api-key");
-      const val = inputEl.value;
-      await AtlasGemini.setApiKey(val);
-      inputEl.value = "";
-      document.getElementById("ai-status").textContent = val.trim()
-        ? "Chave criptografada (AES-GCM-256) e armazenada apenas nesta sessão."
-        : "Chave removida da sessão.";
-    });
-
-    document.querySelectorAll(".chip[data-prompt]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.getElementById("ai-prompt").value = chip.dataset.prompt;
-      });
-    });
-
-    document.getElementById("btn-ask-ai").addEventListener("click", async () => {
-      const prompt = document.getElementById("ai-prompt").value.trim();
-      const respEl = document.getElementById("ai-response");
-      if (!prompt) return;
-      respEl.textContent = "Consultando modelo analítico com contexto do Cariri...";
-      try {
-        const answer = await AtlasGemini.askGemini(prompt, DATA, state);
-        respEl.textContent = answer;
-      } catch (err) {
-        respEl.textContent = `Aviso: ${err?.message || "Não foi possível processar a solicitação."}`;
-      }
     });
   }
 

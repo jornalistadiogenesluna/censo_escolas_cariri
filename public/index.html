@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self' https://generativelanguage.googleapis.com https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
   <meta name="description" content="Atlas geoespacial interativo das escolas rurais da Educação Básica nos 29 municípios da Região do Cariri (CE), com dados do Censo Escolar INEP 2016–2025." />
 
@@ -50,7 +50,6 @@
       <button class="nav-tab" data-tab="analytics">📈 Análise Regional</button>
       <button class="nav-tab" data-tab="ranking">🏆 Ranking Municipal</button>
       <button class="nav-tab" data-tab="catalog">🏫 Catálogo de Escolas</button>
-      <button class="nav-tab" data-tab="analyst">✨ Analista IA</button>
     </nav>
 
     <div class="header-actions">
@@ -381,55 +380,11 @@
       </div>
     </section>
 
-    <!-- 5. GEMINI AI ANALYST VIEW -->
-    <section id="view-analyst" class="view-panel">
-      <div class="page-scroll">
-        <div class="container">
-          <div class="page-title-row">
-            <div>
-              <h2>Analista de Dados &amp; Geoprocessamento (Gemini API)</h2>
-              <p>Sínteses automáticas do decênio 2016–2025 e consultas interativas opcionais via SDK oficial <code>@google/genai</code> (<code>gemini-4-hydrogen</code>).</p>
-            </div>
-          </div>
-
-          <div id="offline-insights-grid" class="insight-grid"></div>
-
-          <div class="ai-box">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-              <div>
-                <h3 style="margin:0;font-size:0.95rem;">Consulta Interativa com Gemini 4 Hydrogen</h3>
-                <span id="ai-status" style="font-size:0.75rem;color:var(--text-muted);">
-                  Opcional (100% client-side — compatível com GitHub Pages e Firebase Spark). A chave fica apenas na sessão do navegador.
-                </span>
-              </div>
-              <div class="control-group">
-                <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Cole sua chave de acesso (opcional)" style="width:260px;" />
-                <button id="btn-save-key" class="btn">Salvar na Sessão</button>
-              </div>
-            </div>
-
-            <div class="chip-row">
-              <button class="chip" data-prompt="Quais fatores territoriais explicam a nucleação escolar no Cariri entre 2016 e 2025 e quais municípios exigem atenção prioritária ao transporte escolar rural?">Nucleação &amp; Transporte Rural</button>
-              <button class="chip" data-prompt="Compare o desempenho da Região do Cariri com o Ceará e o Brasil no fechamento de escolas rurais ativas e sugira 3 indicadores complementares para monitoramento em QGIS.">Cariri × Ceará × Brasil</button>
-              <button class="chip" data-prompt="Analise o município atualmente selecionado no mapa e proponha recomendações de política educacional rural com base na série 2016–2025.">Diagnosticar Município Selecionado</button>
-            </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <input id="ai-prompt" type="text" placeholder="Faça uma pergunta sobre os dados educacionais rurais do Cariri..." style="flex:1;min-width:260px;" />
-              <button id="btn-ask-ai" class="btn btn-primary">✨ Analisar com Gemini</button>
-            </div>
-
-            <div id="ai-response" class="ai-response">As respostas analíticas aparecerão aqui. Você pode clicar em um dos prompts sugeridos acima ou digitar sua própria pergunta.</div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- App Scripts -->
   <script src="js/map.js"></script>
   <script src="js/charts.js"></script>
-  <script src="js/gemini-analyst.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

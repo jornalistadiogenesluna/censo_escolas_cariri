@@ -27,7 +27,7 @@ def build_standalone():
     geojson_safe = geojson_str.replace("</", "<\\/")
     data_safe = data_str.replace("</", "<\\/")
 
-    js_files = ["map.js", "charts.js", "gemini-analyst.js", "app.js"]
+    js_files = ["map.js", "charts.js", "app.js"]
     js_bundle = "\n\n".join(
         f"// --- {name} ---\n" + (PUBLIC_DIR / "js" / name).read_text(encoding="utf-8")
         for name in js_files
@@ -45,7 +45,6 @@ def build_standalone():
     scripts_block = (
         '  <script src="js/map.js"></script>\n'
         '  <script src="js/charts.js"></script>\n'
-        '  <script src="js/gemini-analyst.js"></script>\n'
         '  <script src="js/app.js"></script>'
     )
     assert scripts_block in html, "Could not locate script block in index.html!"

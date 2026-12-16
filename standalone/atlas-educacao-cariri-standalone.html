@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self' https://generativelanguage.googleapis.com https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
   <meta name="description" content="Atlas geoespacial interativo das escolas rurais da Educação Básica nos 29 municípios da Região do Cariri (CE), com dados do Censo Escolar INEP 2016–2025." />
 
@@ -1503,7 +1503,6 @@ table.data-table tbody tr.clickable {
       <button class="nav-tab" data-tab="analytics">📈 Análise Regional</button>
       <button class="nav-tab" data-tab="ranking">🏆 Ranking Municipal</button>
       <button class="nav-tab" data-tab="catalog">🏫 Catálogo de Escolas</button>
-      <button class="nav-tab" data-tab="analyst">✨ Analista IA</button>
     </nav>
 
     <div class="header-actions">
@@ -1834,49 +1833,6 @@ table.data-table tbody tr.clickable {
       </div>
     </section>
 
-    <!-- 5. GEMINI AI ANALYST VIEW -->
-    <section id="view-analyst" class="view-panel">
-      <div class="page-scroll">
-        <div class="container">
-          <div class="page-title-row">
-            <div>
-              <h2>Analista de Dados &amp; Geoprocessamento (Gemini API)</h2>
-              <p>Sínteses automáticas do decênio 2016–2025 e consultas interativas opcionais via SDK oficial <code>@google/genai</code> (<code>gemini-4-hydrogen</code>).</p>
-            </div>
-          </div>
-
-          <div id="offline-insights-grid" class="insight-grid"></div>
-
-          <div class="ai-box">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-              <div>
-                <h3 style="margin:0;font-size:0.95rem;">Consulta Interativa com Gemini 4 Hydrogen</h3>
-                <span id="ai-status" style="font-size:0.75rem;color:var(--text-muted);">
-                  Opcional (100% client-side — compatível com GitHub Pages e Firebase Spark). A chave fica apenas na sessão do navegador.
-                </span>
-              </div>
-              <div class="control-group">
-                <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Cole sua chave de acesso (opcional)" style="width:260px;" />
-                <button id="btn-save-key" class="btn">Salvar na Sessão</button>
-              </div>
-            </div>
-
-            <div class="chip-row">
-              <button class="chip" data-prompt="Quais fatores territoriais explicam a nucleação escolar no Cariri entre 2016 e 2025 e quais municípios exigem atenção prioritária ao transporte escolar rural?">Nucleação &amp; Transporte Rural</button>
-              <button class="chip" data-prompt="Compare o desempenho da Região do Cariri com o Ceará e o Brasil no fechamento de escolas rurais ativas e sugira 3 indicadores complementares para monitoramento em QGIS.">Cariri × Ceará × Brasil</button>
-              <button class="chip" data-prompt="Analise o município atualmente selecionado no mapa e proponha recomendações de política educacional rural com base na série 2016–2025.">Diagnosticar Município Selecionado</button>
-            </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <input id="ai-prompt" type="text" placeholder="Faça uma pergunta sobre os dados educacionais rurais do Cariri..." style="flex:1;min-width:260px;" />
-              <button id="btn-ask-ai" class="btn btn-primary">✨ Analisar com Gemini</button>
-            </div>
-
-            <div id="ai-response" class="ai-response">As respostas analíticas aparecerão aqui. Você pode clicar em um dos prompts sugeridos acima ou digitar sua própria pergunta.</div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- App Scripts -->
@@ -2939,196 +2895,6 @@ window.AtlasCharts = (() => {
 })();
 
 
-// --- gemini-analyst.js ---
-/* ==========================================================================
-   Gemini Geospatial & Education Analyst Module
-   Uses @google/genai SDK (Interactions API) with gemini-4-hydrogen.
-   Secures user API key in sessionStorage with Web Crypto AES-GCM-256.
-   ========================================================================== */
-
-window.AtlasGemini = (() => {
-  const STORAGE_KEY = "atlas_cariri_sec_k";
-  const MODEL_ID = "gemini-4-hydrogen";
-  let ephemeralKey = null;
-  let cachedPlainKey = "";
-
-  async function getSessionCryptoKey() {
-    if (ephemeralKey) return ephemeralKey;
-    if (!window.crypto || !window.crypto.subtle) return null;
-    ephemeralKey = await window.crypto.subtle.generateKey(
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    );
-    return ephemeralKey;
-  }
-
-  async function setApiKey(key) {
-    const clean = (key || "").trim();
-    cachedPlainKey = clean;
-    if (!clean) {
-      sessionStorage.removeItem(STORAGE_KEY);
-      return;
-    }
-    try {
-      const cryptoKey = await getSessionCryptoKey();
-      if (!cryptoKey) {
-        sessionStorage.setItem(STORAGE_KEY, btoa(unescape(encodeURIComponent(clean))));
-        return;
-      }
-      const iv = window.crypto.getRandomValues(new Uint8Array(12));
-      const encoded = new TextEncoder().encode(clean);
-      const cipherBuf = await window.crypto.subtle.encrypt(
-        { name: "AES-GCM", iv },
-        cryptoKey,
-        encoded
-      );
-      const payload = {
-        iv: Array.from(iv),
-        ct: Array.from(new Uint8Array(cipherBuf)),
-      };
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      sessionStorage.removeItem(STORAGE_KEY);
-    }
-  }
-
-  async function getApiKey() {
-    if (cachedPlainKey) return cachedPlainKey;
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return "";
-    try {
-      const parsed = JSON.parse(raw);
-      const cryptoKey = await getSessionCryptoKey();
-      if (!cryptoKey || !parsed.iv || !parsed.ct) return "";
-      const plainBuf = await window.crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: new Uint8Array(parsed.iv) },
-        cryptoKey,
-        new Uint8Array(parsed.ct)
-      );
-      cachedPlainKey = new TextDecoder().decode(plainBuf);
-      return cachedPlainKey;
-    } catch {
-      sessionStorage.removeItem(STORAGE_KEY);
-      return "";
-    }
-  }
-
-  function hasApiKey() {
-    return Boolean(cachedPlainKey || sessionStorage.getItem(STORAGE_KEY));
-  }
-
-  function computeOfflineInsights(data) {
-    const s2016 = data.serie_cariri[0];
-    const s2025 = data.serie_cariri[data.serie_cariri.length - 1];
-    const diffAtivas = s2025.ativas - s2016.ativas;
-    const pctAtivas = ((diffAtivas / s2016.ativas) * 100).toFixed(1).replace(".", ",");
-    const diffMat = s2025.matriculas - s2016.matriculas;
-    const pctMat = ((diffMat / s2016.matriculas) * 100).toFixed(1).replace(".", ",");
-
-    const periodoList = Object.values(data.periodo);
-    const maiorQueda = [...periodoList].sort((a, b) => a.saldo_ativas_2016_2025 - b.saldo_ativas_2016_2025)[0];
-    const maiorAlta = [...periodoList].sort((a, b) => b.saldo_ativas_2016_2025 - a.saldo_ativas_2016_2025)[0];
-    const zerados = periodoList.filter((m) => m.ativas_2025 === 0);
-
-    const ce2016 = data.benchmarks.ceara[0];
-    const ce2025 = data.benchmarks.ceara[data.benchmarks.ceara.length - 1];
-    const cePctAtivas = (((ce2025.escolas_rurais_ativas - ce2016.escolas_rurais_ativas) / ce2016.escolas_rurais_ativas) * 100)
-      .toFixed(1)
-      .replace(".", ",");
-
-    const br2016 = data.benchmarks.brasil[0];
-    const br2025 = data.benchmarks.brasil[data.benchmarks.brasil.length - 1];
-    const brPctAtivas = (((br2025.escolas_rurais_ativas - br2016.escolas_rurais_ativas) / br2016.escolas_rurais_ativas) * 100)
-      .toFixed(1)
-      .replace(".", ",");
-
-    const avgMat2016 = (s2016.matriculas / s2016.ativas).toFixed(1).replace(".", ",");
-    const avgMat2025 = (s2025.matriculas / s2025.ativas).toFixed(1).replace(".", ",");
-
-    return [
-      {
-        title: "Retração da Rede Física Rural (2016–2025)",
-        body: `O Cariri passou de ${s2016.ativas} para ${s2025.ativas} escolas rurais ativas (${diffAtivas} unidades; ${pctAtivas}%). No mesmo período, o Ceará variou ${cePctAtivas}% e o Brasil ${brPctAtivas}%, evidenciando nucleação escolar intensa.`,
-      },
-      {
-        title: "Nucleação e Porte Médio das Escolas",
-        body: `Enquanto a rede física encolheu ${pctAtivas}%, as matrículas rurais variaram ${pctMat}% (${s2016.matriculas.toLocaleString("pt-BR")} → ${s2025.matriculas.toLocaleString("pt-BR")}). O porte médio saltou de ${avgMat2016} para ${avgMat2025} alunos por escola ativa, com razão aluno/docente caindo de ${s2016.razao_aluno_docente} para ${s2025.razao_aluno_docente}.`,
-      },
-      {
-        title: "Extremos Territoriais no Decênio",
-        body: `Maior redução absoluta: ${maiorQueda.NO_MUNICIPIO} (${maiorQueda.ativas_2016} → ${maiorQueda.ativas_2025}, saldo ${maiorQueda.saldo_ativas_2016_2025}). Melhor saldo: ${maiorAlta.NO_MUNICIPIO} (${maiorAlta.ativas_2016} → ${maiorAlta.ativas_2025}, saldo ${maiorAlta.saldo_ativas_2016_2025 >= 0 ? "+" : ""}${maiorAlta.saldo_ativas_2016_2025}).`,
-      },
-      {
-        title: "Alerta de Deserto Escolar Rural & Qualidade Censitária",
-        body: `${zerados.length > 0 ? `${zerados.map((z) => z.NO_MUNICIPIO).join(", ")} chegou a 0 escolas rurais ativas em 2025.` : "Todos os municípios mantiveram ao menos 1 escola rural ativa em 2025."} Foram identificados 6 registros com alerta censitário de equipe/alunos no decênio.`,
-      },
-    ];
-  }
-
-  function buildContextSummary(data, state) {
-    const s2016 = data.serie_cariri[0];
-    const s2025 = data.serie_cariri[data.serie_cariri.length - 1];
-    const sYear = data.serie_cariri.find((d) => d.ano === state.year) || s2025;
-    const topQueda = Object.values(data.periodo)
-      .sort((a, b) => a.saldo_ativas_2016_2025 - b.saldo_ativas_2016_2025)
-      .slice(0, 5)
-      .map((m) => `${m.NO_MUNICIPIO}: ${m.ativas_2016}->${m.ativas_2025} (${m.var_pct_ativas_2016_2025}%)`)
-      .join("; ");
-
-    let selCtx = "Nenhum município selecionado especificamente (visão regional dos 29 municípios).";
-    if (state.selectedMun && data.periodo[state.selectedMun]) {
-      const p = data.periodo[state.selectedMun];
-      const a = data.anual[String(state.year)]?.[state.selectedMun];
-      selCtx = `Município em foco: ${p.NO_MUNICIPIO} (IBGE ${p.CO_MUNICIPIO}, Área ${p.AREA_KM2} km²). ` +
-        `2016->2025: Ativas ${p.ativas_2016}->${p.ativas_2025} (saldo ${p.saldo_ativas_2016_2025}, ${p.var_pct_ativas_2016_2025}%), ` +
-        `Matrículas ${p.matriculas_2016}->${p.matriculas_2025} (${p.var_pct_matriculas_2016_2025}%), ` +
-        `Docentes ${p.docentes_2016}->${p.docentes_2025}. Em ${state.year}: ${a?.ativas} ativas, ${a?.paralisadas} paralisadas, ${a?.extintas} extintas, ${a?.total_matriculas} matrículas, ${a?.total_docentes} docentes.`;
-    }
-
-    return [
-      `DATASET: Atlas da Educação Rural na Região do Cariri (CE) — Censo Escolar INEP 2016–2025.`,
-      `REGIÃO: 29 municípios, 900 escolas rurais únicas catalogadas no período.`,
-      `SÉRIE REGIONAL: 2016 (${s2016.ativas} ativas, ${s2016.matriculas} matrículas, ${s2016.docentes} docentes) -> 2025 (${s2025.ativas} ativas, ${s2025.matriculas} matrículas, ${s2025.docentes} docentes).`,
-      `ANO SELECIONADO (${state.year}): ${sYear.ativas} ativas, ${sYear.paralisadas} paralisadas, ${sYear.extintas} extintas, ${sYear.matriculas} matrículas, ${sYear.docentes} docentes, razão ${sYear.razao_aluno_docente} alunos/docente.`,
-      `MAIORES QUEDAS (2016-2025): ${topQueda}.`,
-      selCtx,
-    ].join("\n");
-  }
-
-  async function askGemini(question, data, state) {
-    const apiKey = await getApiKey();
-    if (!apiKey) {
-      throw new Error("Informe uma chave de acesso válida para enviar consultas ao analista.");
-    }
-
-    const { GoogleGenAI } = await import("https://esm.sh/@google/genai@latest");
-    const client = new GoogleGenAI({ apiKey });
-
-    const context = buildContextSummary(data, state);
-    const systemInstruction =
-      "Você é um cientista de dados educacionais e analista de geoprocessamento especialista na Região do Cariri (Ceará, Brasil). " +
-      "Responda em português do Brasil, de forma objetiva, técnica e fundamentada exclusivamente nos dados do Censo Escolar (2016–2025) fornecidos no contexto.";
-
-    const interaction = await client.interactions.create({
-      model: MODEL_ID,
-      system_instruction: systemInstruction,
-      input: `Contexto dos dados:\n${context}\n\nPergunta do pesquisador:\n${String(question).slice(0, 1000)}`,
-    });
-
-    return interaction.output_text || "Sem resposta textual retornada.";
-  }
-
-  return Object.freeze({
-    getApiKey,
-    setApiKey,
-    hasApiKey,
-    computeOfflineInsights,
-    askGemini,
-  });
-})();
-
-
 // --- app.js ---
 /* ==========================================================================
    Main Application Controller — Atlas da Educação Básica do Cariri (2016–2025)
@@ -3639,25 +3405,6 @@ window.AtlasGemini = (() => {
     document.getElementById("cat-next").disabled = state.catalogPage >= totalPages;
   }
 
-  function renderAnalystTab() {
-    const insights = AtlasGemini.computeOfflineInsights(DATA);
-    const grid = document.getElementById("offline-insights-grid");
-    grid.innerHTML = insights
-      .map(
-        (ins) => `
-        <div class="insight-card">
-          <h4>${esc(ins.title)}</h4>
-          <p>${esc(ins.body)}</p>
-        </div>
-      `
-      )
-      .join("");
-    const statusEl = document.getElementById("ai-status");
-    if (statusEl && AtlasGemini.hasApiKey()) {
-      statusEl.textContent = "Chave criptografada (AES-GCM-256) ativa apenas nesta sessão.";
-    }
-  }
-
   function downloadFile(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -3718,7 +3465,6 @@ window.AtlasGemini = (() => {
     if (tabId === "analytics") renderAnalyticsTab();
     if (tabId === "ranking") renderRankingTab();
     if (tabId === "catalog") renderCatalogTab();
-    if (tabId === "analyst") renderAnalystTab();
     if (tabId === "map" && window.dispatchEvent) {
       setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
     }
@@ -3882,36 +3628,6 @@ window.AtlasGemini = (() => {
     });
     document.getElementById("cat-next").addEventListener("click", () => {
       state.catalogPage++; renderCatalogTab();
-    });
-
-    // Gemini Analyst
-    document.getElementById("btn-save-key").addEventListener("click", async () => {
-      const inputEl = document.getElementById("gemini-api-key");
-      const val = inputEl.value;
-      await AtlasGemini.setApiKey(val);
-      inputEl.value = "";
-      document.getElementById("ai-status").textContent = val.trim()
-        ? "Chave criptografada (AES-GCM-256) e armazenada apenas nesta sessão."
-        : "Chave removida da sessão.";
-    });
-
-    document.querySelectorAll(".chip[data-prompt]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.getElementById("ai-prompt").value = chip.dataset.prompt;
-      });
-    });
-
-    document.getElementById("btn-ask-ai").addEventListener("click", async () => {
-      const prompt = document.getElementById("ai-prompt").value.trim();
-      const respEl = document.getElementById("ai-response");
-      if (!prompt) return;
-      respEl.textContent = "Consultando modelo analítico com contexto do Cariri...";
-      try {
-        const answer = await AtlasGemini.askGemini(prompt, DATA, state);
-        respEl.textContent = answer;
-      } catch (err) {
-        respEl.textContent = `Aviso: ${err?.message || "Não foi possível processar a solicitação."}`;
-      }
     });
   }
 
