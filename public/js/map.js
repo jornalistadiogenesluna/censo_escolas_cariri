@@ -10,7 +10,7 @@ window.AtlasMap = (() => {
       unit: "escolas",
       type: "anual",
       diverging: false,
-      palette: ["#fef3d6", "#f8c77a", "#e68a45", "#c5532d", "#7f2715"],
+      palette: ["#9cd4c8", "#769c36", "#efc438", "#ee7b26", "#c72c2a"],
       format: (v) => fmtInt(v),
       desc: "Total de escolas rurais em atividade (TP_SITUACAO_FUNCIONAMENTO = 1) no ano selecionado.",
     },
@@ -20,7 +20,7 @@ window.AtlasMap = (() => {
       unit: "matrículas",
       type: "anual",
       diverging: false,
-      palette: ["#e6f4f1", "#a6d8ce", "#5bb0a5", "#247e7a", "#12494d"],
+      palette: ["#8dc6db", "#6a9638", "#f0be35", "#ed7424", "#c42b2b"],
       format: (v) => fmtInt(v),
       desc: "Total de matrículas na educação básica em escolas rurais no ano selecionado.",
     },
@@ -30,7 +30,7 @@ window.AtlasMap = (() => {
       unit: "docentes",
       type: "anual",
       diverging: false,
-      palette: ["#edf2f7", "#b8cde0", "#76a2c7", "#3a72a3", "#18416b"],
+      palette: ["#a7d9ce", "#227d96", "#7a9e34", "#f0ba32", "#e36222"],
       format: (v) => fmtInt(v),
       desc: "Total de docentes atuantes em escolas rurais no ano selecionado.",
     },
@@ -40,7 +40,7 @@ window.AtlasMap = (() => {
       unit: "alunos/doc.",
       type: "anual",
       diverging: false,
-      palette: ["#f3effa", "#cfc2eb", "#9c82d4", "#6a4db3", "#3e2378"],
+      palette: ["#8ccfc7", "#769c36", "#f2c63d", "#f07c24", "#c72c2a"],
       format: (v) => (v == null ? "—" : Number(v).toFixed(1).replace(".", ",")),
       desc: "Média de matrículas por docente nas escolas rurais do município.",
     },
@@ -50,7 +50,7 @@ window.AtlasMap = (() => {
       unit: "escolas",
       type: "anual",
       diverging: false,
-      palette: ["#fdece8", "#f7b9aa", "#e57863", "#bf3b2c", "#781512"],
+      palette: ["#b8cf7a", "#f2cf44", "#f29427", "#e34d28", "#ab1d24"],
       format: (v) => fmtInt(v),
       desc: "Escolas rurais paralisadas ou extintas registradas no Censo no ano selecionado.",
     },
@@ -60,7 +60,7 @@ window.AtlasMap = (() => {
       unit: "esc./100 km²",
       type: "anual",
       diverging: false,
-      palette: ["#f0f7e6", "#c6e2a5", "#8bc35d", "#4d9132", "#22571a"],
+      palette: ["#9cd4c8", "#769c36", "#efc438", "#ee7b26", "#c72c2a"],
       format: (v) => (v == null ? "—" : Number(v).toFixed(2).replace(".", ",")),
       desc: "Normalização espacial: escolas rurais ativas por 100 km² de área territorial (IBGE).",
     },
@@ -70,7 +70,7 @@ window.AtlasMap = (() => {
       unit: "escolas",
       type: "periodo",
       diverging: true,
-      palette: ["#9e2020", "#df6c55", "#f3efe4", "#5eb597", "#186b52"],
+      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v > 0 ? `+${fmtInt(v)}` : fmtInt(v)),
       desc: "Diferença absoluta entre escolas rurais ativas em 2025 e 2016 (tb_resumo_municipio_periodo).",
     },
@@ -80,7 +80,7 @@ window.AtlasMap = (() => {
       unit: "%",
       type: "periodo",
       diverging: true,
-      palette: ["#9e2020", "#df6c55", "#f3efe4", "#5eb597", "#186b52"],
+      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1).replace(".", ",")}%`),
       desc: "Variação percentual de escolas rurais ativas no decênio 2016–2025.",
     },
@@ -90,7 +90,7 @@ window.AtlasMap = (() => {
       unit: "%",
       type: "periodo",
       diverging: true,
-      palette: ["#9e2020", "#df6c55", "#f3efe4", "#5eb597", "#186b52"],
+      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1).replace(".", ",")}%`),
       desc: "Variação percentual de matrículas rurais entre 2016 e 2025.",
     },
@@ -202,20 +202,20 @@ window.AtlasMap = (() => {
   }
 
   const PIN_COLORS = {
-    1: "#16a34a", // Em Atividade
-    2: "#d97706", // Paralisada
-    3: "#dc2626", // Extinta
+    1: "#628624", // Em Atividade — Verde Oliva
+    2: "#e09814", // Paralisada — Ouro Quente
+    3: "#c72c2a", // Extinta — Carmesim Quente
   };
 
   function makeSchoolPinIcon(sit, isGps) {
-    const color = PIN_COLORS[sit] || "#475569";
-    const stroke = isGps ? "#ffffff" : "#fde047";
+    const color = PIN_COLORS[sit] || "#415247";
+    const stroke = isGps ? "#ebe2bc" : "#f2c44d";
     const dash = isGps ? "" : 'stroke-dasharray="2.2 1.4"';
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="19" viewBox="0 0 24 32">
         <path d="M12 1C6.2 1 1.5 5.7 1.5 11.5c0 7.6 10.5 19.5 10.5 19.5S22.5 19.1 22.5 11.5C22.5 5.7 17.8 1 12 1z"
               fill="${color}" stroke="${stroke}" stroke-width="2" ${dash}/>
-        <circle cx="12" cy="11.5" r="${isGps ? "4.2" : "3.2"}" fill="#ffffff" fill-opacity="${isGps ? "0.95" : "0.65"}"/>
+        <circle cx="12" cy="11.5" r="${isGps ? "4.2" : "3.2"}" fill="#ebe2bc" fill-opacity="${isGps ? "0.95" : "0.7"}"/>
       </svg>`;
     return L.divIcon({
       className: "school-pin-icon",
@@ -278,10 +278,10 @@ window.AtlasMap = (() => {
 
     labelLayer = L.layerGroup();
     geoLayer = L.geoJSON(geojson, {
-      style: () => ({ weight: 1.4, color: "#475569", fillOpacity: 0.38 }),
+      style: () => ({ weight: 1.4, color: "#415247", fillOpacity: 0.38 }),
       onEachFeature: (feature, layer) => {
         const clearFill = () => {
-          layer.setStyle({ weight: 2.6, color: "#123540", fillOpacity: 0 });
+          layer.setStyle({ weight: 2.6, color: "#24352d", fillOpacity: 0 });
         };
         const restoreFill = () => {
           const cod = String(feature.properties.CD_MUN);
@@ -292,7 +292,7 @@ window.AtlasMap = (() => {
           layer.setStyle({
             fillOpacity: baseOpacity,
             weight: isSelected ? 3 : 1.2,
-            color: isSelected ? "#c5532d" : inScope ? "#475569" : "#9aa6ac",
+            color: isSelected ? "#d45316" : inScope ? "#415247" : "#8a998e",
           });
         };
         layer.on({
@@ -484,7 +484,7 @@ window.AtlasMap = (() => {
         fillColor,
         fillOpacity: baseFillOpacity,
         weight: isSelected ? 3 : 1.2,
-        color: isSelected ? "#c5532d" : inScope ? "#475569" : "#9aa6ac",
+        color: isSelected ? "#d45316" : inScope ? "#415247" : "#8a998e",
         dashArray: inScope ? null : "3 3",
       });
 
@@ -497,20 +497,20 @@ window.AtlasMap = (() => {
         <div style="min-width:180px">
           <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${escapeHtml(props.NM_MUN)}</div>
           <div style="font-size:0.78rem;margin-bottom:4px;">
-            <span style="opacity:0.75">${escapeHtml(ind.label)}:</span>
-            <strong style="color:#c5532d">${escapeHtml(ind.format(val))}</strong>
+            <span style="opacity:0.78">${escapeHtml(ind.label)}:</span>
+            <strong style="color:var(--warm-num)">${escapeHtml(ind.format(val))}</strong>
           </div>
           ${
             anRow
-              ? `<div style="font-size:0.71rem;opacity:0.8;border-top:1px solid rgba(128,128,128,0.22);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
-                  <span>Ativas (${Number(state.year)}): <b>${fmtInt(anRow.ativas)}</b></span>
-                  <span>Matr.: <b>${fmtInt(anRow.total_matriculas)}</b></span>
+              ? `<div style="font-size:0.71rem;opacity:0.88;border-top:1px solid var(--border);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
+                  <span>Ativas (${Number(state.year)}): <b style="color:var(--olive)">${fmtInt(anRow.ativas)}</b></span>
+                  <span>Matr.: <b style="color:var(--warm-num)">${fmtInt(anRow.total_matriculas)}</b></span>
                  </div>`
               : ""
           }
           ${
             perRow
-              ? `<div style="font-size:0.7rem;opacity:0.7;margin-top:2px;">Saldo 2016–2025: <b>${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
+              ? `<div style="font-size:0.7rem;opacity:0.82;margin-top:2px;">Saldo 2016–2025: <b style="color:var(--warm-pct)">${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
               : ""
           }
         </div>
@@ -560,15 +560,15 @@ window.AtlasMap = (() => {
       if (isGps) gpsCount++;
 
       const marker = L.marker([lat, lon], { icon: makeSchoolPinIcon(sit, isGps) });
-      const sitColor = PIN_COLORS[sit] || "#475569";
+      const sitColor = PIN_COLORS[sit] || "#415247";
       const safeLat = Number(lat).toFixed(5);
       const safeLon = Number(lon).toFixed(5);
       const popupHtml = `
         <div class="school-popup">
           <h4>${escapeHtml(nome)}</h4>
           <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
-            <span style="background:${sitColor}22;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
-            <span style="background:${isGps ? "#0f766e22" : "#ca8a0422"};color:${isGps ? "#0f766e" : "#a16207"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
+            <span style="background:${sitColor}24;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
+            <span style="background:${isGps ? "var(--positive-soft)" : "var(--warning-soft)"};color:${isGps ? "var(--olive)" : "var(--warning)"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
               ${isGps ? "GPS Oficial INEP" : "Aprox. Município"}
             </span>
           </div>
@@ -577,9 +577,9 @@ window.AtlasMap = (() => {
           <div class="sp-row"><span>Dependência</span><b>${escapeHtml(DEP_LABELS[dep] || "—")}</b></div>
           <div class="sp-row"><span>Matrículas (${Number(ano)})</span><b>${fmtInt(mat)}</b></div>
           <div class="sp-row"><span>Docentes / Func.</span><b>${fmtInt(doc)} / ${fmtInt(func)}</b></div>
-          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:#52636b;"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
-          <div style="margin-top:4px;font-size:0.7rem;color:#788890;" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
-          ${alerta ? `<div style="margin-top:4px;color:#c5532d;font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
+          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:var(--text-muted);"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
+          <div style="margin-top:4px;font-size:0.7rem;color:var(--text-subtle);" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
+          ${alerta ? `<div style="margin-top:4px;color:var(--warm-num);font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
           <a class="sp-link" href="https://www.google.com/maps?q=${encodeURIComponent(safeLat + "," + safeLon)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ↗</a>
         </div>
       `;
@@ -659,11 +659,11 @@ window.AtlasMap = (() => {
     const pinsHtml =
       pinStats && pinStats.total > 0
         ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border);font-size:0.64rem;line-height:1.25;">
-            <div style="font-weight:800;margin-bottom:2px;">Escolas (${fmtInt(pinStats.total)})</div>
+            <div style="font-weight:800;margin-bottom:2px;">Escolas (<span style="color:var(--warm-num)">${fmtInt(pinStats.total)}</span>)</div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <span><b style="color:#16a34a">●</b> Ativa</span>
-              <span><b style="color:#d97706">●</b> Paral.</span>
-              <span><b style="color:#dc2626">●</b> Ext.</span>
+              <span><b style="color:var(--stat-ativas)">●</b> Ativa</span>
+              <span><b style="color:var(--stat-paralisadas)">●</b> Paral.</span>
+              <span><b style="color:var(--stat-extintas)">●</b> Ext.</span>
             </div>
           </div>`
         : "";

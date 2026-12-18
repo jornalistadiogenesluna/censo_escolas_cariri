@@ -1,57 +1,84 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
   "meta": {
-    "name": "Educação Editorial Vintage — Design System",
+    "name": "Lousa Verde-Oliva & Lápis Policromáticos — Atlas Cariri",
     "version": "2.0.0",
+    "reference": "Chalkboard Olive + Warm Editorial Serif + Multi-Hue Statistical Encoding",
     "wcag": "WCAG 2.2 AA/AAA",
-    "reference": "Educação Editorial Vintage (Figma Design System Pipeline)"
+    "rules": {
+      "oliveHighlight": true,
+      "warmNumericEmphasis": true,
+      "multiHueChoroplethOnly": true,
+      "bannedColors": ["purple", "brown", "pure-white-in-dark-mode-and-images"]
+    }
   },
   "color": {
     "light": {
-      "bg": { "$type": "color", "$value": "#f3ece0" },
-      "surface": { "$type": "color", "$value": "#faf6ee" },
-      "surfaceAlt": { "$type": "color", "$value": "#eae0ce" },
-      "border": { "$type": "color", "$value": "#cfc1a7" },
-      "borderStrong": { "$type": "color", "$value": "#8c7756" },
-      "text": { "$type": "color", "$value": "#1f1a14" },
-      "textMuted": { "$type": "color", "$value": "#594d3d" },
-      "textSubtle": { "$type": "color", "$value": "#6e5f4b" },
-      "primary": { "$type": "color", "$value": "#1d352e" },
-      "primaryHover": { "$type": "color", "$value": "#284a40" },
-      "accent": { "$type": "color", "$value": "#b84a27" },
-      "accentOnDark": { "$type": "color", "$value": "#e8824b" },
-      "ochre": { "$type": "color", "$value": "#b98220" },
-      "positive": { "$type": "color", "$value": "#24664b" },
-      "negative": { "$type": "color", "$value": "#a62c22" },
-      "warning": { "$type": "color", "$value": "#9e6310" }
+      "bg": { "$type": "color", "$value": "#f3f5ec" },
+      "surface": { "$type": "color", "$value": "#fbfcf6" },
+      "surfaceAlt": { "$type": "color", "$value": "#e6ebdc" },
+      "border": { "$type": "color", "$value": "#c2ccb2" },
+      "borderStrong": { "$type": "color", "$value": "#627356" },
+      "text": { "$type": "color", "$value": "#1d2822" },
+      "textMuted": { "$type": "color", "$value": "#415247" },
+      "textSubtle": { "$type": "color", "$value": "#55685b" },
+      "chalkboard": { "$type": "color", "$value": "#24352d" },
+      "chalkText": { "$type": "color", "$value": "#ebe2bc" },
+      "olive": { "$type": "color", "$value": "#566e22" },
+      "oliveHover": { "$type": "color", "$value": "#415418" },
+      "oliveOnDark": { "$type": "color", "$value": "#9ec447" },
+      "warmTitle": { "$type": "color", "$value": "#eb8b38" },
+      "numPrimary": { "$type": "color", "$value": "#c95412" },
+      "numSecondary": { "$type": "color", "$value": "#a35b00" },
+      "numAlert": { "$type": "color", "$value": "#bf2e26" }
     },
     "dark": {
-      "bg": { "$type": "color", "$value": "#141917" },
-      "surface": { "$type": "color", "$value": "#1b2320" },
-      "surfaceAlt": { "$type": "color", "$value": "#242e2a" },
-      "border": { "$type": "color", "$value": "#36423d" },
-      "borderStrong": { "$type": "color", "$value": "#617065" },
-      "text": { "$type": "color", "$value": "#f2ebdd" },
-      "textMuted": { "$type": "color", "$value": "#c2b6a0" },
-      "textSubtle": { "$type": "color", "$value": "#9a8e79" },
-      "primary": { "$type": "color", "$value": "#26443a" },
-      "accent": { "$type": "color", "$value": "#e57a4a" },
-      "ochre": { "$type": "color", "$value": "#d9a23b" },
-      "positive": { "$type": "color", "$value": "#48b387" },
-      "negative": { "$type": "color", "$value": "#e36459" },
-      "warning": { "$type": "color", "$value": "#e09f3e" }
+      "bg": { "$type": "color", "$value": "#17221d" },
+      "surface": { "$type": "color", "$value": "#1f2e28" },
+      "surfaceAlt": { "$type": "color", "$value": "#283b33" },
+      "border": { "$type": "color", "$value": "#395045" },
+      "borderStrong": { "$type": "color", "$value": "#688269" },
+      "text": { "$type": "color", "$value": "#e8dfb8" },
+      "textMuted": { "$type": "color", "$value": "#b8c7ad" },
+      "textSubtle": { "$type": "color", "$value": "#94ab8c" },
+      "chalkboard": { "$type": "color", "$value": "#131d19" },
+      "chalkText": { "$type": "color", "$value": "#ebe2bc" },
+      "olive": { "$type": "color", "$value": "#9ec447" },
+      "oliveHover": { "$type": "color", "$value": "#b4d95b" },
+      "warmTitle": { "$type": "color", "$value": "#f29640" },
+      "numPrimary": { "$type": "color", "$value": "#f59a3d" },
+      "numSecondary": { "$type": "color", "$value": "#f2c44d" },
+      "numAlert": { "$type": "color", "$value": "#f26450" }
+    },
+    "statisticalStandard": {
+      "ativasLight": { "$type": "color", "$value": "#566e22" },
+      "ativasDark": { "$type": "color", "$value": "#9ec447" },
+      "matriculasLight": { "$type": "color", "$value": "#d97f14" },
+      "matriculasDark": { "$type": "color", "$value": "#f2b838" },
+      "docentesLight": { "$type": "color", "$value": "#187a7c" },
+      "docentesDark": { "$type": "color", "$value": "#3ec4c0" },
+      "razaoAlunoDocenteLight": { "$type": "color", "$value": "#d45316" },
+      "razaoAlunoDocenteDark": { "$type": "color", "$value": "#f58634" },
+      "paralisadasCod2Light": { "$type": "color", "$value": "#d99814" },
+      "paralisadasCod2Dark": { "$type": "color", "$value": "#f2c44d" },
+      "extintasCod3Light": { "$type": "color", "$value": "#c42f2b" },
+      "extintasCod3Dark": { "$type": "color", "$value": "#f26450" },
+      "extintasAntCod4Light": { "$type": "color", "$value": "#d95f18" },
+      "extintasAntCod4Dark": { "$type": "color", "$value": "#f58a38" },
+      "totalInativasLineLight": { "$type": "color", "$value": "#1c7a7a" },
+      "totalInativasLineDark": { "$type": "color", "$value": "#47c9c4" }
     }
   },
   "typography": {
     "fontFamily": {
-      "display": { "$type": "fontFamily", "$value": "Playfair Display, Fraunces, Georgia, serif" },
-      "sans": { "$type": "fontFamily", "$value": "Source Sans 3, Plus Jakarta Sans, sans-serif" },
-      "mono": { "$type": "fontFamily", "$value": "IBM Plex Mono, JetBrains Mono, monospace" }
+      "display": { "$type": "fontFamily", "$value": "'Playfair Display', Georgia, 'Times New Roman', serif" },
+      "sans": { "$type": "fontFamily", "$value": "'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+      "mono": { "$type": "fontFamily", "$value": "'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace" }
     }
   },
   "radius": {
     "sm": { "$type": "dimension", "$value": "3px" },
     "md": { "$type": "dimension", "$value": "5px" },
-    "lg": { "$type": "dimension", "$value": "8px" }
+    "lg": { "$type": "dimension", "$value": "7px" }
   }
 }

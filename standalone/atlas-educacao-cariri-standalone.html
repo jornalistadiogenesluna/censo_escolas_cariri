@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="theme-color" content="#24352d" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
   <meta name="description" content="Atlas geoespacial interativo das escolas rurais da Educação Básica nos 29 municípios da Região do Cariri (CE), com dados do Censo Escolar INEP 2016–2025." />
 
-  <!-- Typography — Educação Editorial Vintage -->
+  <!-- Typography — Lousa Verde-Oliva & Lápis Policromáticos -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -28,81 +29,134 @@
   <!-- Design System Tokens & App Styles -->
   <style>
 /* ==========================================================================
-   Design System Tokens — Educação Editorial Vintage (WCAG 2.2 AA/AAA)
+   Design System Tokens — Lousa Verde-Oliva & Lápis Policromáticos (WCAG 2.2)
+   Regras: Destaque Verde Oliva | Números Quentes | Zero Roxo, Marrom ou Branco no Escuro
    ========================================================================== */
 
 :root {
-  --bg: #f3ece0;
-  --surface: #faf6ee;
-  --surface-alt: #eae0ce;
-  --surface-glass: rgba(250, 246, 238, 0.94);
-  --border: #cfc1a7;
-  --border-strong: #8c7756;
-  --text: #1f1a14;
-  --text-muted: #594d3d;
-  --text-subtle: #6e5f4b;
+  --bg: #f3f5ec;
+  --surface: #fbfcf6;
+  --surface-alt: #e6ebdc;
+  --surface-glass: rgba(251, 252, 246, 0.94);
+  --border: #c2ccb2;
+  --border-strong: #627356;
 
-  --primary: #1d352e;
-  --primary-hover: #284a40;
-  --accent: #b84a27;
-  --accent-on-dark: #e8824b;
-  --accent-soft: rgba(184, 74, 39, 0.11);
-  --ochre: #b98220;
-  --positive: #24664b;
-  --positive-soft: rgba(36, 102, 75, 0.12);
-  --negative: #a62c22;
-  --negative-soft: rgba(166, 44, 34, 0.12);
-  --warning: #9e6310;
-  --warning-soft: rgba(158, 99, 16, 0.14);
+  --text: #1d2822;
+  --text-muted: #415247;
+  --text-subtle: #55685b;
 
-  --shadow-sm: 0 1px 2px rgba(31, 26, 20, 0.08), inset 0 0 0 1px rgba(140, 119, 86, 0.08);
-  --shadow-md: 0 4px 14px rgba(31, 26, 20, 0.12);
-  --shadow-lg: 0 10px 28px rgba(31, 26, 20, 0.18);
+  /* Lousa Verde-Oliva & Destaque Oliva */
+  --chalkboard: #24352d;
+  --chalkboard-deep: #1a2822;
+  --chalk-text: #ebe2bc;
+  --chalk-muted: #c8d1b4;
+
+  --primary: #24352d;
+  --primary-hover: #31473d;
+  --olive: #566e22;
+  --olive-hover: #415418;
+  --olive-soft: rgba(86, 110, 34, 0.13);
+  --olive-on-dark: #9ec447;
+
+  /* Ênfase Quente para Números, Percentuais e Título Destacado */
+  --accent: #566e22;
+  --accent-on-dark: #eb8b38;
+  --accent-soft: rgba(86, 110, 34, 0.12);
+  --warm-num: #c95412;
+  --warm-pct: #a35b00;
+  --warm-alert: #bf2e26;
+  --ochre: #d98a16;
+
+  /* Grandezas Estatísticas Padronizadas (Zero Roxo / Zero Marrom) */
+  --stat-ativas: #566e22;
+  --stat-matriculas: #d97f14;
+  --stat-docentes: #187a7c;
+  --stat-razao: #d45316;
+  --stat-paralisadas: #d99814;
+  --stat-extintas: #c42f2b;
+  --stat-extintas-ant: #d95f18;
+
+  --positive: #4a7820;
+  --positive-soft: rgba(74, 120, 32, 0.13);
+  --negative: #c42f2b;
+  --negative-soft: rgba(196, 47, 43, 0.12);
+  --warning: #a35b00;
+  --warning-soft: rgba(217, 152, 20, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(24, 38, 32, 0.08), inset 0 0 0 1px rgba(98, 115, 86, 0.09);
+  --shadow-md: 0 4px 14px rgba(24, 38, 32, 0.13);
+  --shadow-lg: 0 10px 28px rgba(24, 38, 32, 0.2);
   --radius-sm: 3px;
   --radius-md: 5px;
   --radius-lg: 7px;
 
-  --font-display: 'Playfair Display', 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Source Sans 3', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   --header-h: 58px;
   --subbar-h: 48px;
 }
 
 [data-theme="dark"] {
-  --bg: #141917;
-  --surface: #1b2320;
-  --surface-alt: #242e2a;
-  --surface-glass: rgba(27, 35, 32, 0.94);
-  --border: #36423d;
-  --border-strong: #617065;
-  --text: #f2ebdd;
-  --text-muted: #c2b6a0;
-  --text-subtle: #9a8e79;
+  --bg: #17221d;
+  --surface: #1f2e28;
+  --surface-alt: #283b33;
+  --surface-glass: rgba(31, 46, 40, 0.94);
+  --border: #395045;
+  --border-strong: #688269;
 
-  --primary: #1a3029;
-  --primary-hover: #26443a;
-  --accent: #e57a4a;
-  --accent-on-dark: #f0925d;
-  --accent-soft: rgba(229, 122, 74, 0.16);
-  --ochre: #d9a23b;
-  --positive: #48b387;
-  --positive-soft: rgba(72, 179, 135, 0.16);
-  --negative: #e36459;
-  --negative-soft: rgba(227, 100, 89, 0.16);
-  --warning: #e09f3e;
-  --warning-soft: rgba(224, 159, 62, 0.18);
+  /* ZERO branco puro (#fff) em textos ou imagens no modo escuro */
+  --text: #e8dfb8;
+  --text-muted: #b8c7ad;
+  --text-subtle: #94ab8c;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.38);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.48);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.58);
+  --chalkboard: #131d19;
+  --chalkboard-deep: #0e1613;
+  --chalk-text: #ebe2bc;
+  --chalk-muted: #b8c7ad;
+
+  --primary: #131d19;
+  --primary-hover: #24352d;
+  --olive: #9ec447;
+  --olive-hover: #b4d95b;
+  --olive-soft: rgba(158, 196, 71, 0.16);
+  --olive-on-dark: #9ec447;
+
+  --accent: #9ec447;
+  --accent-on-dark: #f29640;
+  --accent-soft: rgba(158, 196, 71, 0.16);
+  --warm-num: #f59a3d;
+  --warm-pct: #f2c44d;
+  --warm-alert: #f26450;
+  --ochre: #f2c44d;
+
+  --stat-ativas: #9ec447;
+  --stat-matriculas: #f2b838;
+  --stat-docentes: #3ec4c0;
+  --stat-razao: #f58634;
+  --stat-paralisadas: #f2c44d;
+  --stat-extintas: #f26450;
+  --stat-extintas-ant: #f58a38;
+
+  --positive: #9ec447;
+  --positive-soft: rgba(158, 196, 71, 0.16);
+  --negative: #f26450;
+  --negative-soft: rgba(242, 100, 80, 0.16);
+  --warning: #f2c44d;
+  --warning-soft: rgba(242, 196, 77, 0.18);
+
+  --shadow-sm: 0 1px 3px rgba(7, 13, 10, 0.42);
+  --shadow-md: 0 6px 18px rgba(7, 13, 10, 0.52);
+  --shadow-lg: 0 12px 32px rgba(7, 13, 10, 0.62);
 }
 
 
 /* ==========================================================================
    Atlas da Educação Rural na Região do Cariri (2016–2025)
-   Design System: Educação Editorial Vintage (WCAG 2.2 AA/AAA)
+   Design System: Lousa Verde-Oliva & Lápis Policromáticos (WCAG 2.2 AA/AAA)
+   Destaque: Verde Oliva | Números/Percentuais: Tons Quentes
+   Proibidos: Roxo, Marrom e Branco Puro no Modo Escuro/Imagens
    ========================================================================== */
 
 *, *::before, *::after {
@@ -116,10 +170,15 @@ html, body {
   overflow: hidden;
   font-family: var(--font-sans);
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(140, 119, 86, 0.08) 1px, transparent 0);
+  background-image: radial-gradient(rgba(98, 115, 86, 0.09) 1px, transparent 0);
   background-size: 18px 18px;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="dark"] html,
+[data-theme="dark"] body {
+  background-image: radial-gradient(rgba(232, 223, 184, 0.045) 1px, transparent 0);
 }
 
 body {
@@ -139,27 +198,27 @@ body {
 }
 
 /* ==========================================================================
-   Header & Navigation — Editorial Masthead
+   Header & Navigation — Lousa Verde-Oliva (Referência Visual)
    ========================================================================== */
 .app-header {
   height: var(--header-h);
   flex-shrink: 0;
-  background: var(--primary);
-  color: #faf6ee;
+  background: linear-gradient(135deg, var(--chalkboard) 0%, #2c4036 62%, var(--chalkboard-deep) 100%);
+  color: var(--chalk-text);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 18px;
-  border-bottom: 3px double var(--accent-on-dark);
-  box-shadow: 0 2px 10px rgba(29, 53, 46, 0.25);
+  border-bottom: 3px solid var(--olive-on-dark);
+  box-shadow: 0 2px 12px rgba(14, 22, 19, 0.34);
   position: relative;
   z-index: 1000;
   gap: 14px;
 }
 
 [data-theme="dark"] .app-header {
-  background: #111c18;
-  border-bottom: 3px double var(--accent);
+  background: linear-gradient(135deg, #131d19 0%, #1c2b24 62%, #0e1613 100%);
+  border-bottom: 3px solid var(--olive);
 }
 
 .brand {
@@ -173,18 +232,18 @@ body {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: linear-gradient(145deg, var(--accent), var(--ochre));
-  border: 1px solid rgba(250, 246, 238, 0.35);
+  background: linear-gradient(145deg, #5f7a26, #3d5218);
+  border: 1px solid rgba(235, 226, 188, 0.42);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 7px rgba(10, 18, 14, 0.35);
 }
 
 .brand-mark svg {
-  width: 20px;
-  height: 20px;
-  color: #faf6ee;
+  width: 21px;
+  height: 21px;
+  color: var(--chalk-text);
 }
 
 .brand-text h1 {
@@ -193,7 +252,8 @@ body {
   font-size: 1.14rem;
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.006em;
+  color: var(--chalk-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -202,6 +262,7 @@ body {
 .brand-highlight {
   color: var(--accent-on-dark);
   font-style: italic;
+  text-shadow: 0 1px 0 rgba(14, 22, 19, 0.55);
 }
 
 .brand-text p {
@@ -209,7 +270,7 @@ body {
   font-family: var(--font-mono);
   font-size: 0.67rem;
   letter-spacing: 0.03em;
-  color: rgba(250, 246, 238, 0.78);
+  color: var(--chalk-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -219,17 +280,17 @@ body {
   display: flex;
   align-items: center;
   gap: 3px;
-  background: rgba(0, 0, 0, 0.18);
+  background: rgba(10, 18, 14, 0.28);
   padding: 3px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(250, 246, 238, 0.14);
+  border: 1px solid rgba(235, 226, 188, 0.18);
 }
 
 .nav-tab {
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
-  color: rgba(250, 246, 238, 0.85);
+  color: var(--chalk-muted);
   font-family: var(--font-sans);
   font-size: 0.79rem;
   font-weight: 600;
@@ -244,21 +305,21 @@ body {
 }
 
 .nav-tab:hover {
-  background: rgba(250, 246, 238, 0.12);
-  color: #ffffff;
+  background: rgba(158, 196, 71, 0.16);
+  color: var(--chalk-text);
 }
 
 .nav-tab.active {
-  background: var(--surface);
-  color: var(--primary);
-  border-color: var(--border);
+  background: var(--olive);
+  color: var(--chalk-text);
+  border-color: rgba(235, 226, 188, 0.35);
   box-shadow: var(--shadow-sm);
 }
 
 [data-theme="dark"] .nav-tab.active {
-  background: var(--accent);
-  color: #141917;
-  border-color: var(--accent);
+  background: var(--olive);
+  color: #131d19;
+  border-color: var(--olive);
 }
 
 .header-actions {
@@ -269,9 +330,9 @@ body {
 
 .icon-btn {
   appearance: none;
-  border: 1px solid rgba(250, 246, 238, 0.28);
-  background: rgba(250, 246, 238, 0.08);
-  color: #faf6ee;
+  border: 1px solid rgba(158, 196, 71, 0.42);
+  background: rgba(158, 196, 71, 0.11);
+  color: var(--chalk-text);
   height: 32px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
@@ -286,12 +347,12 @@ body {
 }
 
 .icon-btn:hover {
-  background: rgba(250, 246, 238, 0.18);
-  border-color: var(--accent-on-dark);
+  background: rgba(158, 196, 71, 0.24);
+  border-color: var(--olive-on-dark);
 }
 
 /* ==========================================================================
-   Control Sub-bar — Editorial Ledger Strip
+   Control Sub-bar — Faixa Operacional com Destaque Verde Oliva
    ========================================================================== */
 .control-bar {
   flex-shrink: 0;
@@ -335,8 +396,8 @@ select, input[type="text"], input[type="password"], input[type="search"] {
 }
 
 select:focus, input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  border-color: var(--olive);
+  box-shadow: 0 0 0 2px var(--olive-soft);
 }
 
 .timeline-box {
@@ -353,22 +414,27 @@ select:focus, input:focus {
   width: 25px;
   height: 25px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  background: var(--accent);
-  color: #faf6ee;
+  border: 1px solid rgba(14, 22, 19, 0.2);
+  background: var(--olive);
+  color: var(--chalk-text);
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+[data-theme="dark"] .play-btn {
+  color: #131d19;
 }
 
 .play-btn:hover {
   transform: scale(1.05);
+  background: var(--olive-hover);
 }
 
 .year-slider {
   width: 128px;
-  accent-color: var(--accent);
+  accent-color: var(--olive);
   cursor: pointer;
 }
 
@@ -376,9 +442,9 @@ select:focus, input:focus {
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 0.86rem;
-  color: var(--accent);
+  color: var(--warm-num);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--olive);
   border-radius: var(--radius-sm);
   padding: 1px 6px;
   min-width: 44px;
@@ -416,7 +482,7 @@ select:focus, input:focus {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  border-bottom: 2px solid var(--border-strong);
+  border-bottom: 2px solid var(--olive);
 }
 
 .map-stage {
@@ -434,7 +500,46 @@ select:focus, input:focus {
   background: var(--surface-alt);
 }
 
-/* Floating KPI Strip over Map — Vintage Editorial Cards */
+/* Dark Mode Leaflet Controls & Popups (ZERO branco puro) */
+[data-theme="dark"] .leaflet-bar a,
+[data-theme="dark"] .leaflet-bar a:hover {
+  background-color: var(--surface);
+  color: var(--chalk-text);
+  border-bottom-color: var(--border);
+}
+
+[data-theme="dark"] .leaflet-bar a:hover {
+  background-color: var(--surface-alt);
+  color: var(--olive);
+}
+
+[data-theme="dark"] .leaflet-control-scale-line {
+  background: rgba(23, 34, 29, 0.86);
+  color: var(--chalk-text);
+  border-color: var(--olive);
+}
+
+[data-theme="dark"] .leaflet-control-attribution {
+  background: rgba(23, 34, 29, 0.84) !important;
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .leaflet-control-attribution a {
+  color: var(--olive) !important;
+}
+
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+[data-theme="dark"] .leaflet-container a.leaflet-popup-close-button {
+  color: var(--text-muted);
+}
+
+/* Floating KPI Strip over Map — Destaque Verde Oliva + Números Quentes */
 .map-kpi-strip {
   position: absolute;
   top: 12px;
@@ -452,7 +557,7 @@ select:focus, input:focus {
   background: var(--surface-glass);
   backdrop-filter: blur(6px);
   border: 1px solid var(--border-strong);
-  border-top: 2.5px solid var(--primary);
+  border-top: 2.5px solid var(--olive);
   border-radius: var(--radius-md);
   padding: 7px 11px;
   box-shadow: var(--shadow-sm);
@@ -472,17 +577,18 @@ select:focus, input:focus {
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--warm-num);
   margin-top: 1px;
 }
 
 .mini-kpi .k-sub {
   font-size: 0.68rem;
-  color: var(--text-subtle);
+  font-weight: 600;
+  color: var(--warm-pct);
   margin-top: 1px;
 }
 
-/* Floating Map Tools (Top Right) */
+/* Floating Map Tools (Top Right — Botão Voltar Nível em Destaque) */
 .map-tools {
   position: absolute;
   top: 12px;
@@ -496,8 +602,8 @@ select:focus, input:focus {
 .map-tool-btn {
   background: var(--surface-glass);
   backdrop-filter: blur(6px);
-  border: 1px solid var(--border-strong);
-  color: var(--accent);
+  border: 1.5px solid var(--olive);
+  color: var(--olive);
   border-radius: var(--radius-md);
   padding: 7px 12px;
   font-family: var(--font-sans);
@@ -512,9 +618,9 @@ select:focus, input:focus {
 }
 
 .map-tool-btn:hover:not(:disabled), .map-tool-btn.active {
-  border-color: var(--accent);
-  background: var(--surface);
-  color: var(--accent);
+  border-color: var(--olive-hover);
+  background: var(--olive-soft);
+  color: var(--olive);
 }
 
 .map-tool-btn:disabled {
@@ -522,7 +628,7 @@ select:focus, input:focus {
   cursor: not-allowed;
 }
 
-/* Choropleth Legend (Bottom Right) — Archival Cartographic Legend */
+/* Choropleth Legend (Bottom Right) */
 .map-legend {
   position: absolute;
   bottom: 24px;
@@ -531,7 +637,7 @@ select:focus, input:focus {
   background: var(--surface-glass);
   backdrop-filter: blur(6px);
   border: 1px solid var(--border-strong);
-  border-top: 2.5px solid var(--accent);
+  border-top: 2.5px solid var(--olive);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   box-shadow: var(--shadow-md);
@@ -575,14 +681,15 @@ select:focus, input:focus {
   width: 15px;
   height: 11px;
   border-radius: 2px;
-  border: 1px solid rgba(31, 26, 20, 0.25);
+  border: 1px solid rgba(24, 38, 32, 0.32);
   flex-shrink: 0;
 }
 
 .legend-count {
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  color: var(--text-subtle);
+  font-weight: 600;
+  color: var(--warm-pct);
 }
 
 /* Municipality Label on Map */
@@ -593,17 +700,17 @@ select:focus, input:focus {
   font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 700;
-  color: #1f1a14;
-  text-shadow: 0 0 3px #faf6ee, 0 0 5px #faf6ee;
+  color: #1d2822;
+  text-shadow: 0 0 3px #f3f5ec, 0 0 5px #f3f5ec;
   pointer-events: none;
 }
 
 [data-theme="dark"] .mun-label {
-  color: #f2ebdd;
-  text-shadow: 0 0 3px #141917, 0 0 5px #141917;
+  color: #e8dfb8;
+  text-shadow: 0 0 3px #131d19, 0 0 5px #131d19;
 }
 
-/* --- SIDEBAR INSPECTOR (Right) — Archival Editorial Folio --- */
+/* --- SIDEBAR INSPECTOR (Right) --- */
 .sidebar {
   width: 400px;
   max-width: 100%;
@@ -663,7 +770,7 @@ select:focus, input:focus {
 .stat-card {
   background: var(--bg);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--olive);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
 }
@@ -681,6 +788,7 @@ select:focus, input:focus {
   font-family: var(--font-display);
   font-size: 1.04rem;
   font-weight: 700;
+  color: var(--warm-num);
   margin-top: 1px;
   line-height: 1.15;
 }
@@ -696,7 +804,7 @@ select:focus, input:focus {
 
 .delta-pos { color: var(--positive); }
 .delta-neg { color: var(--negative); }
-.delta-neu { color: var(--text-muted); }
+.delta-neu { color: var(--warm-pct); }
 
 .section-card {
   background: var(--surface);
@@ -724,6 +832,7 @@ select:focus, input:focus {
   line-height: 1.32 !important;
   padding: 6px 9px !important;
   border-style: dashed;
+  border-color: var(--border-strong);
 }
 
 .sidebar-meta-card h3 {
@@ -742,7 +851,7 @@ select:focus, input:focus {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: var(--olive);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -761,7 +870,7 @@ select:focus, input:focus {
   width: 100%;
 }
 
-/* Badges & Vintage Stamps */
+/* Badges — Padrão Cromático Estatístico */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -775,13 +884,13 @@ select:focus, input:focus {
   border: 1px solid transparent;
 }
 
-.badge-ativa { background: var(--positive-soft); color: var(--positive); border-color: rgba(36, 102, 75, 0.25); }
-.badge-paralisada { background: var(--warning-soft); color: var(--warning); border-color: rgba(158, 99, 16, 0.25); }
-.badge-extinta { background: var(--negative-soft); color: var(--negative); border-color: rgba(166, 44, 34, 0.25); }
-.badge-alerta { background: var(--accent-soft); color: var(--accent); border-color: rgba(184, 74, 39, 0.28); }
+.badge-ativa { background: var(--positive-soft); color: var(--positive); border-color: rgba(86, 110, 34, 0.3); }
+.badge-paralisada { background: var(--warning-soft); color: var(--warning); border-color: rgba(217, 152, 20, 0.35); }
+.badge-extinta { background: var(--negative-soft); color: var(--negative); border-color: rgba(196, 47, 43, 0.32); }
+.badge-alerta { background: rgba(212, 83, 22, 0.14); color: var(--warm-num); border-color: rgba(212, 83, 22, 0.32); }
 .badge-neutral { background: var(--surface-alt); color: var(--text-muted); border-color: var(--border); }
 
-/* Buttons */
+/* Buttons — Destaque Verde Oliva */
 .btn {
   appearance: none;
   border: 1px solid var(--border-strong);
@@ -800,21 +909,29 @@ select:focus, input:focus {
 }
 
 .btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--bg);
+  border-color: var(--olive);
+  color: var(--olive);
+  background: var(--olive-soft);
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #faf6ee;
+  background: var(--olive);
+  border-color: var(--olive);
+  color: var(--chalk-text);
+}
+
+[data-theme="dark"] .btn-primary {
+  color: #131d19;
 }
 
 .btn-primary:hover {
-  background: #9c3c1e;
-  border-color: #9c3c1e;
-  color: #faf6ee;
+  background: var(--olive-hover);
+  border-color: var(--olive-hover);
+  color: var(--chalk-text);
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  color: #131d19;
 }
 
 /* ==========================================================================
@@ -841,7 +958,7 @@ select:focus, input:focus {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 2px double var(--border-strong);
+  border-bottom: 2px solid var(--olive);
 }
 
 .page-title-row h2 {
@@ -866,7 +983,7 @@ select:focus, input:focus {
 .kpi-big {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 3px solid var(--primary);
+  border-top: 3px solid var(--olive);
   border-radius: var(--radius-md);
   padding: 15px 17px;
   box-shadow: var(--shadow-sm);
@@ -885,12 +1002,14 @@ select:focus, input:focus {
   font-family: var(--font-display);
   font-size: 1.65rem;
   font-weight: 700;
+  color: var(--warm-num);
   margin: 5px 0 4px;
 }
 
 .kpi-big .sub {
   font-size: 0.75rem;
-  color: var(--text-subtle);
+  font-weight: 600;
+  color: var(--warm-pct);
 }
 
 .grid-2 {
@@ -927,7 +1046,7 @@ table.data-table th {
   text-align: left;
   padding: 9px 12px;
   background: var(--surface-alt);
-  color: var(--text-muted);
+  color: var(--olive);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
@@ -943,6 +1062,19 @@ table.data-table th.num, table.data-table td.num {
   text-align: right;
 }
 
+table.data-table td.num {
+  color: var(--warm-num);
+  font-weight: 600;
+}
+
+table.data-table td.num.delta-pos {
+  color: var(--positive);
+}
+
+table.data-table td.num.delta-neg {
+  color: var(--negative);
+}
+
 table.data-table td {
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);
@@ -950,11 +1082,11 @@ table.data-table td {
 }
 
 table.data-table tbody tr:nth-child(even) {
-  background: rgba(140, 119, 86, 0.045);
+  background: rgba(98, 115, 86, 0.05);
 }
 
 table.data-table tbody tr:hover {
-  background: var(--accent-soft);
+  background: var(--olive-soft);
 }
 
 table.data-table tbody tr.clickable {
@@ -987,20 +1119,21 @@ table.data-table tbody tr.clickable {
 }
 
 .mini-rank-row:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--olive);
+  background: var(--olive-soft);
 }
 
 .mini-rank-row.selected {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--olive);
+  background: var(--olive-soft);
   font-weight: 700;
 }
 
 .mini-rank-pos {
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  color: var(--text-subtle);
+  color: var(--warm-pct);
+  font-weight: 700;
   text-align: right;
 }
 
@@ -1030,7 +1163,7 @@ table.data-table tbody tr.clickable {
 .mini-rank-bar {
   height: 100%;
   border-radius: 2px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--olive), var(--ochre), var(--warm-num));
 }
 
 .mini-rank-bar.pos { background: var(--positive); }
@@ -1040,7 +1173,7 @@ table.data-table tbody tr.clickable {
   font-family: var(--font-mono);
   font-size: 0.71rem;
   font-weight: 700;
-  color: var(--text);
+  color: var(--warm-num);
   white-space: nowrap;
 }
 
@@ -1084,7 +1217,7 @@ table.data-table tbody tr.clickable {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border-strong);
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid var(--olive);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md);
   padding: 7px 10px;
@@ -1099,7 +1232,7 @@ table.data-table tbody tr.clickable {
 
 .school-pin-icon svg {
   display: block;
-  filter: drop-shadow(0 2px 3px rgba(31, 26, 20, 0.5));
+  filter: drop-shadow(0 2px 3px rgba(14, 22, 19, 0.52));
   transition: transform 0.14s ease;
 }
 
@@ -1107,10 +1240,11 @@ table.data-table tbody tr.clickable {
   transform: scale(1.18);
 }
 
+/* Clusters Policromáticos: Oliva (pequeno) -> Âmbar Quente (médio) -> Carmesim (grande) */
 .school-cluster-icon {
-  background: rgba(29, 53, 46, 0.88);
-  border: 1.5px solid #faf6ee;
-  color: #faf6ee;
+  background: rgba(65, 92, 28, 0.92);
+  border: 1.5px solid var(--chalk-text);
+  color: var(--chalk-text);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1119,15 +1253,15 @@ table.data-table tbody tr.clickable {
   font-weight: 700;
   font-size: 0.64rem;
   line-height: 1;
-  box-shadow: 0 2px 6px rgba(31, 26, 20, 0.35);
+  box-shadow: 0 2px 6px rgba(14, 22, 19, 0.42);
 }
 
 .school-cluster-icon.cluster-md {
-  background: rgba(184, 74, 39, 0.9);
+  background: rgba(217, 114, 20, 0.94);
 }
 
 .school-cluster-icon.cluster-lg {
-  background: rgba(124, 38, 22, 0.94);
+  background: rgba(196, 47, 43, 0.95);
 }
 
 .school-popup {
@@ -1135,7 +1269,7 @@ table.data-table tbody tr.clickable {
   font-size: 0.8rem;
   min-width: 230px;
   line-height: 1.45;
-  color: #1f1a14;
+  color: var(--text);
 }
 
 .school-popup h4 {
@@ -1143,7 +1277,7 @@ table.data-table tbody tr.clickable {
   font-family: var(--font-display);
   font-size: 0.9rem;
   font-weight: 700;
-  color: #1d352e;
+  color: var(--olive);
 }
 
 .school-popup .sp-row {
@@ -1151,13 +1285,17 @@ table.data-table tbody tr.clickable {
   justify-content: space-between;
   gap: 10px;
   padding: 2px 0;
-  border-bottom: 1px solid #e3d8c5;
+  border-bottom: 1px solid var(--border);
+}
+
+.school-popup .sp-row b {
+  color: var(--warm-num);
 }
 
 .school-popup .sp-link {
   display: inline-block;
   margin-top: 8px;
-  color: #b84a27;
+  color: var(--olive);
   font-weight: 700;
   text-decoration: none;
 }
@@ -1172,8 +1310,8 @@ table.data-table tbody tr.clickable {
 }
 
 .school-item.clickable:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--olive);
+  background: var(--olive-soft);
 }
 
 .mobile-panel-fab,
@@ -1202,9 +1340,9 @@ table.data-table tbody tr.clickable {
 }
 
 .mobile-filter-toggle.active {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--olive);
+  color: var(--olive);
+  background: var(--olive-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1370,7 +1508,7 @@ table.data-table tbody tr.clickable {
     height: 68%;
     z-index: 650;
     border-left: none;
-    border-top: 3px double var(--accent);
+    border-top: 3px solid var(--olive);
     border-radius: 10px 10px 0 0;
     box-shadow: var(--shadow-lg);
     transform: translateY(105%);
@@ -1396,9 +1534,9 @@ table.data-table tbody tr.clickable {
     bottom: 34px;
     left: 10px;
     z-index: 520;
-    background: var(--primary);
-    color: #faf6ee;
-    border: 1px solid var(--accent-on-dark);
+    background: var(--chalkboard);
+    color: var(--chalk-text);
+    border: 1.5px solid var(--olive-on-dark);
     border-radius: var(--radius-md);
     padding: 7px 12px;
     font-family: var(--font-sans);
@@ -1488,10 +1626,11 @@ table.data-table tbody tr.clickable {
   <header class="app-header">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
           <line x1="9" y1="3" x2="9" y2="18" />
           <line x1="15" y1="6" x2="15" y2="21" />
+          <circle cx="12" cy="11" r="2.2" fill="#f2b838" stroke="#ebe2bc" stroke-width="1.2" />
         </svg>
       </div>
       <div class="brand-text">
@@ -1856,7 +1995,7 @@ window.AtlasMap = (() => {
       unit: "escolas",
       type: "anual",
       diverging: false,
-      palette: ["#fef3d6", "#f8c77a", "#e68a45", "#c5532d", "#7f2715"],
+      palette: ["#9cd4c8", "#769c36", "#efc438", "#ee7b26", "#c72c2a"],
       format: (v) => fmtInt(v),
       desc: "Total de escolas rurais em atividade (TP_SITUACAO_FUNCIONAMENTO = 1) no ano selecionado.",
     },
@@ -1866,7 +2005,7 @@ window.AtlasMap = (() => {
       unit: "matrículas",
       type: "anual",
       diverging: false,
-      palette: ["#e6f4f1", "#a6d8ce", "#5bb0a5", "#247e7a", "#12494d"],
+      palette: ["#8dc6db", "#6a9638", "#f0be35", "#ed7424", "#c42b2b"],
       format: (v) => fmtInt(v),
       desc: "Total de matrículas na educação básica em escolas rurais no ano selecionado.",
     },
@@ -1876,7 +2015,7 @@ window.AtlasMap = (() => {
       unit: "docentes",
       type: "anual",
       diverging: false,
-      palette: ["#edf2f7", "#b8cde0", "#76a2c7", "#3a72a3", "#18416b"],
+      palette: ["#a7d9ce", "#227d96", "#7a9e34", "#f0ba32", "#e36222"],
       format: (v) => fmtInt(v),
       desc: "Total de docentes atuantes em escolas rurais no ano selecionado.",
     },
@@ -1886,7 +2025,7 @@ window.AtlasMap = (() => {
       unit: "alunos/doc.",
       type: "anual",
       diverging: false,
-      palette: ["#f3effa", "#cfc2eb", "#9c82d4", "#6a4db3", "#3e2378"],
+      palette: ["#8ccfc7", "#769c36", "#f2c63d", "#f07c24", "#c72c2a"],
       format: (v) => (v == null ? "—" : Number(v).toFixed(1).replace(".", ",")),
       desc: "Média de matrículas por docente nas escolas rurais do município.",
     },
@@ -1896,7 +2035,7 @@ window.AtlasMap = (() => {
       unit: "escolas",
       type: "anual",
       diverging: false,
-      palette: ["#fdece8", "#f7b9aa", "#e57863", "#bf3b2c", "#781512"],
+      palette: ["#b8cf7a", "#f2cf44", "#f29427", "#e34d28", "#ab1d24"],
       format: (v) => fmtInt(v),
       desc: "Escolas rurais paralisadas ou extintas registradas no Censo no ano selecionado.",
     },
@@ -1906,7 +2045,7 @@ window.AtlasMap = (() => {
       unit: "esc./100 km²",
       type: "anual",
       diverging: false,
-      palette: ["#f0f7e6", "#c6e2a5", "#8bc35d", "#4d9132", "#22571a"],
+      palette: ["#9cd4c8", "#769c36", "#efc438", "#ee7b26", "#c72c2a"],
       format: (v) => (v == null ? "—" : Number(v).toFixed(2).replace(".", ",")),
       desc: "Normalização espacial: escolas rurais ativas por 100 km² de área territorial (IBGE).",
     },
@@ -1916,7 +2055,7 @@ window.AtlasMap = (() => {
       unit: "escolas",
       type: "periodo",
       diverging: true,
-      palette: ["#9e2020", "#df6c55", "#f3efe4", "#5eb597", "#186b52"],
+      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v > 0 ? `+${fmtInt(v)}` : fmtInt(v)),
       desc: "Diferença absoluta entre escolas rurais ativas em 2025 e 2016 (tb_resumo_municipio_periodo).",
     },
@@ -1926,7 +2065,7 @@ window.AtlasMap = (() => {
       unit: "%",
       type: "periodo",
       diverging: true,
-      palette: ["#9e2020", "#df6c55", "#f3efe4", "#5eb597", "#186b52"],
+      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1).replace(".", ",")}%`),
       desc: "Variação percentual de escolas rurais ativas no decênio 2016–2025.",
     },
@@ -1936,7 +2075,7 @@ window.AtlasMap = (() => {
       unit: "%",
       type: "periodo",
       diverging: true,
-      palette: ["#9e2020", "#df6c55", "#f3efe4", "#5eb597", "#186b52"],
+      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1).replace(".", ",")}%`),
       desc: "Variação percentual de matrículas rurais entre 2016 e 2025.",
     },
@@ -2048,20 +2187,20 @@ window.AtlasMap = (() => {
   }
 
   const PIN_COLORS = {
-    1: "#16a34a", // Em Atividade
-    2: "#d97706", // Paralisada
-    3: "#dc2626", // Extinta
+    1: "#628624", // Em Atividade — Verde Oliva
+    2: "#e09814", // Paralisada — Ouro Quente
+    3: "#c72c2a", // Extinta — Carmesim Quente
   };
 
   function makeSchoolPinIcon(sit, isGps) {
-    const color = PIN_COLORS[sit] || "#475569";
-    const stroke = isGps ? "#ffffff" : "#fde047";
+    const color = PIN_COLORS[sit] || "#415247";
+    const stroke = isGps ? "#ebe2bc" : "#f2c44d";
     const dash = isGps ? "" : 'stroke-dasharray="2.2 1.4"';
     const svg = `
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="19" viewBox="0 0 24 32">
         <path d="M12 1C6.2 1 1.5 5.7 1.5 11.5c0 7.6 10.5 19.5 10.5 19.5S22.5 19.1 22.5 11.5C22.5 5.7 17.8 1 12 1z"
               fill="${color}" stroke="${stroke}" stroke-width="2" ${dash}/>
-        <circle cx="12" cy="11.5" r="${isGps ? "4.2" : "3.2"}" fill="#ffffff" fill-opacity="${isGps ? "0.95" : "0.65"}"/>
+        <circle cx="12" cy="11.5" r="${isGps ? "4.2" : "3.2"}" fill="#ebe2bc" fill-opacity="${isGps ? "0.95" : "0.7"}"/>
       </svg>`;
     return L.divIcon({
       className: "school-pin-icon",
@@ -2124,10 +2263,10 @@ window.AtlasMap = (() => {
 
     labelLayer = L.layerGroup();
     geoLayer = L.geoJSON(geojson, {
-      style: () => ({ weight: 1.4, color: "#475569", fillOpacity: 0.38 }),
+      style: () => ({ weight: 1.4, color: "#415247", fillOpacity: 0.38 }),
       onEachFeature: (feature, layer) => {
         const clearFill = () => {
-          layer.setStyle({ weight: 2.6, color: "#123540", fillOpacity: 0 });
+          layer.setStyle({ weight: 2.6, color: "#24352d", fillOpacity: 0 });
         };
         const restoreFill = () => {
           const cod = String(feature.properties.CD_MUN);
@@ -2138,7 +2277,7 @@ window.AtlasMap = (() => {
           layer.setStyle({
             fillOpacity: baseOpacity,
             weight: isSelected ? 3 : 1.2,
-            color: isSelected ? "#c5532d" : inScope ? "#475569" : "#9aa6ac",
+            color: isSelected ? "#d45316" : inScope ? "#415247" : "#8a998e",
           });
         };
         layer.on({
@@ -2330,7 +2469,7 @@ window.AtlasMap = (() => {
         fillColor,
         fillOpacity: baseFillOpacity,
         weight: isSelected ? 3 : 1.2,
-        color: isSelected ? "#c5532d" : inScope ? "#475569" : "#9aa6ac",
+        color: isSelected ? "#d45316" : inScope ? "#415247" : "#8a998e",
         dashArray: inScope ? null : "3 3",
       });
 
@@ -2343,20 +2482,20 @@ window.AtlasMap = (() => {
         <div style="min-width:180px">
           <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${escapeHtml(props.NM_MUN)}</div>
           <div style="font-size:0.78rem;margin-bottom:4px;">
-            <span style="opacity:0.75">${escapeHtml(ind.label)}:</span>
-            <strong style="color:#c5532d">${escapeHtml(ind.format(val))}</strong>
+            <span style="opacity:0.78">${escapeHtml(ind.label)}:</span>
+            <strong style="color:var(--warm-num)">${escapeHtml(ind.format(val))}</strong>
           </div>
           ${
             anRow
-              ? `<div style="font-size:0.71rem;opacity:0.8;border-top:1px solid rgba(128,128,128,0.22);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
-                  <span>Ativas (${Number(state.year)}): <b>${fmtInt(anRow.ativas)}</b></span>
-                  <span>Matr.: <b>${fmtInt(anRow.total_matriculas)}</b></span>
+              ? `<div style="font-size:0.71rem;opacity:0.88;border-top:1px solid var(--border);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
+                  <span>Ativas (${Number(state.year)}): <b style="color:var(--olive)">${fmtInt(anRow.ativas)}</b></span>
+                  <span>Matr.: <b style="color:var(--warm-num)">${fmtInt(anRow.total_matriculas)}</b></span>
                  </div>`
               : ""
           }
           ${
             perRow
-              ? `<div style="font-size:0.7rem;opacity:0.7;margin-top:2px;">Saldo 2016–2025: <b>${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
+              ? `<div style="font-size:0.7rem;opacity:0.82;margin-top:2px;">Saldo 2016–2025: <b style="color:var(--warm-pct)">${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
               : ""
           }
         </div>
@@ -2406,15 +2545,15 @@ window.AtlasMap = (() => {
       if (isGps) gpsCount++;
 
       const marker = L.marker([lat, lon], { icon: makeSchoolPinIcon(sit, isGps) });
-      const sitColor = PIN_COLORS[sit] || "#475569";
+      const sitColor = PIN_COLORS[sit] || "#415247";
       const safeLat = Number(lat).toFixed(5);
       const safeLon = Number(lon).toFixed(5);
       const popupHtml = `
         <div class="school-popup">
           <h4>${escapeHtml(nome)}</h4>
           <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
-            <span style="background:${sitColor}22;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
-            <span style="background:${isGps ? "#0f766e22" : "#ca8a0422"};color:${isGps ? "#0f766e" : "#a16207"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
+            <span style="background:${sitColor}24;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
+            <span style="background:${isGps ? "var(--positive-soft)" : "var(--warning-soft)"};color:${isGps ? "var(--olive)" : "var(--warning)"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
               ${isGps ? "GPS Oficial INEP" : "Aprox. Município"}
             </span>
           </div>
@@ -2423,9 +2562,9 @@ window.AtlasMap = (() => {
           <div class="sp-row"><span>Dependência</span><b>${escapeHtml(DEP_LABELS[dep] || "—")}</b></div>
           <div class="sp-row"><span>Matrículas (${Number(ano)})</span><b>${fmtInt(mat)}</b></div>
           <div class="sp-row"><span>Docentes / Func.</span><b>${fmtInt(doc)} / ${fmtInt(func)}</b></div>
-          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:#52636b;"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
-          <div style="margin-top:4px;font-size:0.7rem;color:#788890;" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
-          ${alerta ? `<div style="margin-top:4px;color:#c5532d;font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
+          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:var(--text-muted);"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
+          <div style="margin-top:4px;font-size:0.7rem;color:var(--text-subtle);" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
+          ${alerta ? `<div style="margin-top:4px;color:var(--warm-num);font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
           <a class="sp-link" href="https://www.google.com/maps?q=${encodeURIComponent(safeLat + "," + safeLon)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ↗</a>
         </div>
       `;
@@ -2505,11 +2644,11 @@ window.AtlasMap = (() => {
     const pinsHtml =
       pinStats && pinStats.total > 0
         ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border);font-size:0.64rem;line-height:1.25;">
-            <div style="font-weight:800;margin-bottom:2px;">Escolas (${fmtInt(pinStats.total)})</div>
+            <div style="font-weight:800;margin-bottom:2px;">Escolas (<span style="color:var(--warm-num)">${fmtInt(pinStats.total)}</span>)</div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <span><b style="color:#16a34a">●</b> Ativa</span>
-              <span><b style="color:#d97706">●</b> Paral.</span>
-              <span><b style="color:#dc2626">●</b> Ext.</span>
+              <span><b style="color:var(--stat-ativas)">●</b> Ativa</span>
+              <span><b style="color:var(--stat-paralisadas)">●</b> Paral.</span>
+              <span><b style="color:var(--stat-extintas)">●</b> Ext.</span>
             </div>
           </div>`
         : "";
@@ -2541,6 +2680,8 @@ window.AtlasMap = (() => {
 // --- charts.js ---
 /* ==========================================================================
    Data Science Charts Module — Chart.js 4
+   Padrão Cromático Estatístico: Destaque Verde Oliva | Números Quentes |
+   Cores Distintas por Grandeza | Zero Roxo, Zero Marrom, Zero Branco no Escuro
    ========================================================================== */
 
 window.AtlasCharts = (() => {
@@ -2556,14 +2697,37 @@ window.AtlasCharts = (() => {
   function themeColors() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
     return {
-      text: dark ? "#c2b6a0" : "#594d3d",
-      grid: dark ? "rgba(242,235,221,0.08)" : "rgba(140,119,86,0.14)",
-      accent: dark ? "#e57a4a" : "#b84a27",
-      teal: dark ? "#48b387" : "#24664b",
-      ochre: dark ? "#d9a23b" : "#b98220",
-      red: dark ? "#e36459" : "#a62c22",
-      slate: dark ? "#9a8e79" : "#1d352e",
+      dark,
+      text: dark ? "#e8dfb8" : "#415247",
+      numText: dark ? "#f59a3d" : "#c95412",
+      grid: dark ? "rgba(232,223,184,0.1)" : "rgba(98,115,86,0.16)",
+      surfaceBorder: dark ? "#1f2e28" : "#fbfcf6",
+      olive: dark ? "#9ec447" : "#566e22",
+      matriculas: dark ? "#f2b838" : "#d97f14",
+      teal: dark ? "#3ec4c0" : "#187a7c",
+      paralisadas: dark ? "#f2c44d" : "#d99814",
+      extintas: dark ? "#f26450" : "#c42f2b",
+      extintasAnt: dark ? "#f58a38" : "#d95f18",
+      neutral: dark ? "#94ab8c" : "#627356",
     };
+  }
+
+  function colorForIndicator(indicatorId, c) {
+    switch (indicatorId) {
+      case "ativas":
+      case "densidade_ativas_100km2":
+        return c.olive;
+      case "total_matriculas":
+        return c.matriculas;
+      case "total_docentes":
+        return c.teal;
+      case "razao_aluno_docente":
+        return c.extintasAnt;
+      case "inativas":
+        return c.extintas;
+      default:
+        return c.olive;
+    }
   }
 
   // 1. Sidebar 10-year evolution (selected municipality OR Cariri aggregate)
@@ -2585,7 +2749,7 @@ window.AtlasCharts = (() => {
             type: "bar",
             label: "Escolas Ativas",
             data: ativas,
-            backgroundColor: c.accent + "cc",
+            backgroundColor: c.olive + "d9",
             borderRadius: 4,
             yAxisID: "y",
             order: 2,
@@ -2594,9 +2758,9 @@ window.AtlasCharts = (() => {
             type: "line",
             label: "Matrículas",
             data: matriculas,
-            borderColor: c.teal,
-            backgroundColor: c.teal,
-            borderWidth: 2.2,
+            borderColor: c.matriculas,
+            backgroundColor: c.matriculas,
+            borderWidth: 2.3,
             pointRadius: 3,
             tension: 0.25,
             yAxisID: "y1",
@@ -2623,15 +2787,15 @@ window.AtlasCharts = (() => {
           y: {
             position: "left",
             beginAtZero: true,
-            ticks: { color: c.text, font: { size: 10 } },
+            ticks: { color: c.olive, font: { size: 10, weight: "600" } },
             grid: { color: c.grid },
           },
           y1: {
             position: "right",
             beginAtZero: true,
             ticks: {
-              color: c.teal,
-              font: { size: 10 },
+              color: c.matriculas,
+              font: { size: 10, weight: "600" },
               callback: (v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v),
             },
             grid: { drawOnChartArea: false },
@@ -2657,7 +2821,7 @@ window.AtlasCharts = (() => {
           {
             label: "Ativas",
             data: serieCariri.map((d) => d.ativas),
-            backgroundColor: c.teal + "dd",
+            backgroundColor: c.olive + "dd",
             stack: "esc",
             borderRadius: 3,
             yAxisID: "y",
@@ -2665,7 +2829,7 @@ window.AtlasCharts = (() => {
           {
             label: "Paralisadas",
             data: serieCariri.map((d) => d.paralisadas),
-            backgroundColor: c.ochre + "dd",
+            backgroundColor: c.paralisadas + "dd",
             stack: "esc",
             borderRadius: 3,
             yAxisID: "y",
@@ -2673,7 +2837,7 @@ window.AtlasCharts = (() => {
           {
             label: "Extintas",
             data: serieCariri.map((d) => d.extintas),
-            backgroundColor: c.red + "dd",
+            backgroundColor: c.extintas + "dd",
             stack: "esc",
             borderRadius: 3,
             yAxisID: "y",
@@ -2682,8 +2846,8 @@ window.AtlasCharts = (() => {
             type: "line",
             label: "Matrículas Rurais",
             data: serieCariri.map((d) => d.matriculas),
-            borderColor: c.slate,
-            backgroundColor: c.slate,
+            borderColor: c.matriculas,
+            backgroundColor: c.matriculas,
             borderWidth: 2.6,
             pointRadius: 4,
             tension: 0.25,
@@ -2703,14 +2867,14 @@ window.AtlasCharts = (() => {
           y: {
             stacked: true,
             title: { display: true, text: "Escolas (Censo)", color: c.text, font: { size: 11 } },
-            ticks: { color: c.text },
+            ticks: { color: c.numText },
             grid: { color: c.grid },
           },
           y1: {
             position: "right",
-            title: { display: true, text: "Matrículas", color: c.slate, font: { size: 11 } },
+            title: { display: true, text: "Matrículas", color: c.matriculas, font: { size: 11 } },
             ticks: {
-              color: c.slate,
+              color: c.matriculas,
               callback: (v) => `${(v / 1000).toFixed(0)}k`,
             },
             grid: { drawOnChartArea: false },
@@ -2741,7 +2905,7 @@ window.AtlasCharts = (() => {
           {
             label: "Paralisadas (Cód. 2)",
             data: paralisadas,
-            backgroundColor: c.ochre + "dd",
+            backgroundColor: c.paralisadas + "dd",
             stack: "inat",
             borderRadius: 3,
             order: 2,
@@ -2749,7 +2913,7 @@ window.AtlasCharts = (() => {
           {
             label: "Extintas no Ano (Cód. 3)",
             data: extintas,
-            backgroundColor: c.red + "dd",
+            backgroundColor: c.extintas + "dd",
             stack: "inat",
             borderRadius: 3,
             order: 2,
@@ -2757,7 +2921,7 @@ window.AtlasCharts = (() => {
           {
             label: "Extintas Anos Ant. (Cód. 4)",
             data: extintasAnt,
-            backgroundColor: "#7c5cbfcc",
+            backgroundColor: c.extintasAnt + "dd",
             stack: "inat",
             borderRadius: 3,
             order: 2,
@@ -2766,8 +2930,8 @@ window.AtlasCharts = (() => {
             type: "line",
             label: "Total Inativas (2 + 3 + 4)",
             data: totalInativas,
-            borderColor: c.slate,
-            backgroundColor: c.slate,
+            borderColor: c.teal,
+            backgroundColor: c.teal,
             borderWidth: 2.6,
             pointRadius: 4,
             tension: 0.25,
@@ -2793,7 +2957,7 @@ window.AtlasCharts = (() => {
             stacked: true,
             beginAtZero: true,
             title: { display: true, text: "Escolas Rurais Inativas", color: c.text, font: { size: 11 } },
-            ticks: { color: c.text },
+            ticks: { color: c.numText },
             grid: { color: c.grid },
           },
         },
@@ -2820,9 +2984,9 @@ window.AtlasCharts = (() => {
               yearSummary.estaduais,
               yearSummary.federais,
             ],
-            backgroundColor: [c.teal, c.ochre, c.accent, c.slate],
+            backgroundColor: [c.olive, c.matriculas, c.extintasAnt, c.teal],
             borderWidth: 2,
-            borderColor: document.documentElement.getAttribute("data-theme") === "dark" ? "#13232c" : "#ffffff",
+            borderColor: c.surfaceBorder,
           },
         ],
       },
@@ -2847,11 +3011,12 @@ window.AtlasCharts = (() => {
     const sorted = [...rows].sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity));
     const labels = sorted.map((r) => r.nome);
     const values = sorted.map((r) => r.val ?? 0);
+    const baseColor = colorForIndicator(indicatorMeta.id, c);
     const colors = sorted.map((r) => {
       if (indicatorMeta.diverging) {
-        return r.val > 0 ? c.teal : r.val < 0 ? c.red : "#9aa6ac";
+        return r.val > 0 ? c.olive : r.val < 0 ? c.extintas : c.neutral;
       }
-      return c.accent + "d9";
+      return baseColor + "dd";
     });
 
     instances[canvasId] = new Chart(ctx, {
@@ -2880,7 +3045,7 @@ window.AtlasCharts = (() => {
           },
         },
         scales: {
-          x: { ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } },
+          x: { ticks: { color: c.numText, font: { size: 11, weight: "600" } }, grid: { color: c.grid } },
           y: { ticks: { color: c.text, font: { size: 11 } }, grid: { display: false } },
         },
       },

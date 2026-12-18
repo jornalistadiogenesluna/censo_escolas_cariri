@@ -1,5 +1,7 @@
 /* ==========================================================================
    Data Science Charts Module — Chart.js 4
+   Padrão Cromático Estatístico: Destaque Verde Oliva | Números Quentes |
+   Cores Distintas por Grandeza | Zero Roxo, Zero Marrom, Zero Branco no Escuro
    ========================================================================== */
 
 window.AtlasCharts = (() => {
@@ -15,14 +17,37 @@ window.AtlasCharts = (() => {
   function themeColors() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
     return {
-      text: dark ? "#c2b6a0" : "#594d3d",
-      grid: dark ? "rgba(242,235,221,0.08)" : "rgba(140,119,86,0.14)",
-      accent: dark ? "#e57a4a" : "#b84a27",
-      teal: dark ? "#48b387" : "#24664b",
-      ochre: dark ? "#d9a23b" : "#b98220",
-      red: dark ? "#e36459" : "#a62c22",
-      slate: dark ? "#9a8e79" : "#1d352e",
+      dark,
+      text: dark ? "#e8dfb8" : "#415247",
+      numText: dark ? "#f59a3d" : "#c95412",
+      grid: dark ? "rgba(232,223,184,0.1)" : "rgba(98,115,86,0.16)",
+      surfaceBorder: dark ? "#1f2e28" : "#fbfcf6",
+      olive: dark ? "#9ec447" : "#566e22",
+      matriculas: dark ? "#f2b838" : "#d97f14",
+      teal: dark ? "#3ec4c0" : "#187a7c",
+      paralisadas: dark ? "#f2c44d" : "#d99814",
+      extintas: dark ? "#f26450" : "#c42f2b",
+      extintasAnt: dark ? "#f58a38" : "#d95f18",
+      neutral: dark ? "#94ab8c" : "#627356",
     };
+  }
+
+  function colorForIndicator(indicatorId, c) {
+    switch (indicatorId) {
+      case "ativas":
+      case "densidade_ativas_100km2":
+        return c.olive;
+      case "total_matriculas":
+        return c.matriculas;
+      case "total_docentes":
+        return c.teal;
+      case "razao_aluno_docente":
+        return c.extintasAnt;
+      case "inativas":
+        return c.extintas;
+      default:
+        return c.olive;
+    }
   }
 
   // 1. Sidebar 10-year evolution (selected municipality OR Cariri aggregate)
@@ -44,7 +69,7 @@ window.AtlasCharts = (() => {
             type: "bar",
             label: "Escolas Ativas",
             data: ativas,
-            backgroundColor: c.accent + "cc",
+            backgroundColor: c.olive + "d9",
             borderRadius: 4,
             yAxisID: "y",
             order: 2,
@@ -53,9 +78,9 @@ window.AtlasCharts = (() => {
             type: "line",
             label: "Matrículas",
             data: matriculas,
-            borderColor: c.teal,
-            backgroundColor: c.teal,
-            borderWidth: 2.2,
+            borderColor: c.matriculas,
+            backgroundColor: c.matriculas,
+            borderWidth: 2.3,
             pointRadius: 3,
             tension: 0.25,
             yAxisID: "y1",
@@ -82,15 +107,15 @@ window.AtlasCharts = (() => {
           y: {
             position: "left",
             beginAtZero: true,
-            ticks: { color: c.text, font: { size: 10 } },
+            ticks: { color: c.olive, font: { size: 10, weight: "600" } },
             grid: { color: c.grid },
           },
           y1: {
             position: "right",
             beginAtZero: true,
             ticks: {
-              color: c.teal,
-              font: { size: 10 },
+              color: c.matriculas,
+              font: { size: 10, weight: "600" },
               callback: (v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v),
             },
             grid: { drawOnChartArea: false },
@@ -116,7 +141,7 @@ window.AtlasCharts = (() => {
           {
             label: "Ativas",
             data: serieCariri.map((d) => d.ativas),
-            backgroundColor: c.teal + "dd",
+            backgroundColor: c.olive + "dd",
             stack: "esc",
             borderRadius: 3,
             yAxisID: "y",
@@ -124,7 +149,7 @@ window.AtlasCharts = (() => {
           {
             label: "Paralisadas",
             data: serieCariri.map((d) => d.paralisadas),
-            backgroundColor: c.ochre + "dd",
+            backgroundColor: c.paralisadas + "dd",
             stack: "esc",
             borderRadius: 3,
             yAxisID: "y",
@@ -132,7 +157,7 @@ window.AtlasCharts = (() => {
           {
             label: "Extintas",
             data: serieCariri.map((d) => d.extintas),
-            backgroundColor: c.red + "dd",
+            backgroundColor: c.extintas + "dd",
             stack: "esc",
             borderRadius: 3,
             yAxisID: "y",
@@ -141,8 +166,8 @@ window.AtlasCharts = (() => {
             type: "line",
             label: "Matrículas Rurais",
             data: serieCariri.map((d) => d.matriculas),
-            borderColor: c.slate,
-            backgroundColor: c.slate,
+            borderColor: c.matriculas,
+            backgroundColor: c.matriculas,
             borderWidth: 2.6,
             pointRadius: 4,
             tension: 0.25,
@@ -162,14 +187,14 @@ window.AtlasCharts = (() => {
           y: {
             stacked: true,
             title: { display: true, text: "Escolas (Censo)", color: c.text, font: { size: 11 } },
-            ticks: { color: c.text },
+            ticks: { color: c.numText },
             grid: { color: c.grid },
           },
           y1: {
             position: "right",
-            title: { display: true, text: "Matrículas", color: c.slate, font: { size: 11 } },
+            title: { display: true, text: "Matrículas", color: c.matriculas, font: { size: 11 } },
             ticks: {
-              color: c.slate,
+              color: c.matriculas,
               callback: (v) => `${(v / 1000).toFixed(0)}k`,
             },
             grid: { drawOnChartArea: false },
@@ -200,7 +225,7 @@ window.AtlasCharts = (() => {
           {
             label: "Paralisadas (Cód. 2)",
             data: paralisadas,
-            backgroundColor: c.ochre + "dd",
+            backgroundColor: c.paralisadas + "dd",
             stack: "inat",
             borderRadius: 3,
             order: 2,
@@ -208,7 +233,7 @@ window.AtlasCharts = (() => {
           {
             label: "Extintas no Ano (Cód. 3)",
             data: extintas,
-            backgroundColor: c.red + "dd",
+            backgroundColor: c.extintas + "dd",
             stack: "inat",
             borderRadius: 3,
             order: 2,
@@ -216,7 +241,7 @@ window.AtlasCharts = (() => {
           {
             label: "Extintas Anos Ant. (Cód. 4)",
             data: extintasAnt,
-            backgroundColor: "#7c5cbfcc",
+            backgroundColor: c.extintasAnt + "dd",
             stack: "inat",
             borderRadius: 3,
             order: 2,
@@ -225,8 +250,8 @@ window.AtlasCharts = (() => {
             type: "line",
             label: "Total Inativas (2 + 3 + 4)",
             data: totalInativas,
-            borderColor: c.slate,
-            backgroundColor: c.slate,
+            borderColor: c.teal,
+            backgroundColor: c.teal,
             borderWidth: 2.6,
             pointRadius: 4,
             tension: 0.25,
@@ -252,7 +277,7 @@ window.AtlasCharts = (() => {
             stacked: true,
             beginAtZero: true,
             title: { display: true, text: "Escolas Rurais Inativas", color: c.text, font: { size: 11 } },
-            ticks: { color: c.text },
+            ticks: { color: c.numText },
             grid: { color: c.grid },
           },
         },
@@ -279,9 +304,9 @@ window.AtlasCharts = (() => {
               yearSummary.estaduais,
               yearSummary.federais,
             ],
-            backgroundColor: [c.teal, c.ochre, c.accent, c.slate],
+            backgroundColor: [c.olive, c.matriculas, c.extintasAnt, c.teal],
             borderWidth: 2,
-            borderColor: document.documentElement.getAttribute("data-theme") === "dark" ? "#13232c" : "#ffffff",
+            borderColor: c.surfaceBorder,
           },
         ],
       },
@@ -306,11 +331,12 @@ window.AtlasCharts = (() => {
     const sorted = [...rows].sort((a, b) => (b.val ?? -Infinity) - (a.val ?? -Infinity));
     const labels = sorted.map((r) => r.nome);
     const values = sorted.map((r) => r.val ?? 0);
+    const baseColor = colorForIndicator(indicatorMeta.id, c);
     const colors = sorted.map((r) => {
       if (indicatorMeta.diverging) {
-        return r.val > 0 ? c.teal : r.val < 0 ? c.red : "#9aa6ac";
+        return r.val > 0 ? c.olive : r.val < 0 ? c.extintas : c.neutral;
       }
-      return c.accent + "d9";
+      return baseColor + "dd";
     });
 
     instances[canvasId] = new Chart(ctx, {
@@ -339,7 +365,7 @@ window.AtlasCharts = (() => {
           },
         },
         scales: {
-          x: { ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } },
+          x: { ticks: { color: c.numText, font: { size: 11, weight: "600" } }, grid: { color: c.grid } },
           y: { ticks: { color: c.text, font: { size: 11 } }, grid: { display: false } },
         },
       },
