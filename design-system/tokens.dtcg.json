@@ -1,0 +1,57 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "name": "Educação Editorial Vintage — Design System",
+    "version": "2.0.0",
+    "wcag": "WCAG 2.2 AA/AAA",
+    "reference": "Educação Editorial Vintage (Figma Design System Pipeline)"
+  },
+  "color": {
+    "light": {
+      "bg": { "$type": "color", "$value": "#f3ece0" },
+      "surface": { "$type": "color", "$value": "#faf6ee" },
+      "surfaceAlt": { "$type": "color", "$value": "#eae0ce" },
+      "border": { "$type": "color", "$value": "#cfc1a7" },
+      "borderStrong": { "$type": "color", "$value": "#8c7756" },
+      "text": { "$type": "color", "$value": "#1f1a14" },
+      "textMuted": { "$type": "color", "$value": "#594d3d" },
+      "textSubtle": { "$type": "color", "$value": "#6e5f4b" },
+      "primary": { "$type": "color", "$value": "#1d352e" },
+      "primaryHover": { "$type": "color", "$value": "#284a40" },
+      "accent": { "$type": "color", "$value": "#b84a27" },
+      "accentOnDark": { "$type": "color", "$value": "#e8824b" },
+      "ochre": { "$type": "color", "$value": "#b98220" },
+      "positive": { "$type": "color", "$value": "#24664b" },
+      "negative": { "$type": "color", "$value": "#a62c22" },
+      "warning": { "$type": "color", "$value": "#9e6310" }
+    },
+    "dark": {
+      "bg": { "$type": "color", "$value": "#141917" },
+      "surface": { "$type": "color", "$value": "#1b2320" },
+      "surfaceAlt": { "$type": "color", "$value": "#242e2a" },
+      "border": { "$type": "color", "$value": "#36423d" },
+      "borderStrong": { "$type": "color", "$value": "#617065" },
+      "text": { "$type": "color", "$value": "#f2ebdd" },
+      "textMuted": { "$type": "color", "$value": "#c2b6a0" },
+      "textSubtle": { "$type": "color", "$value": "#9a8e79" },
+      "primary": { "$type": "color", "$value": "#26443a" },
+      "accent": { "$type": "color", "$value": "#e57a4a" },
+      "ochre": { "$type": "color", "$value": "#d9a23b" },
+      "positive": { "$type": "color", "$value": "#48b387" },
+      "negative": { "$type": "color", "$value": "#e36459" },
+      "warning": { "$type": "color", "$value": "#e09f3e" }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": { "$type": "fontFamily", "$value": "Playfair Display, Fraunces, Georgia, serif" },
+      "sans": { "$type": "fontFamily", "$value": "Source Sans 3, Plus Jakarta Sans, sans-serif" },
+      "mono": { "$type": "fontFamily", "$value": "IBM Plex Mono, JetBrains Mono, monospace" }
+    }
+  },
+  "radius": {
+    "sm": { "$type": "dimension", "$value": "3px" },
+    "md": { "$type": "dimension", "$value": "5px" },
+    "lg": { "$type": "dimension", "$value": "8px" }
+  }
+}

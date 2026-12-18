@@ -19,6 +19,7 @@ ROOT_HTML_COPY = BASE_DIR.parent / "atlas-educacao-cariri-standalone.html"
 def build_standalone():
     STANDALONE_DIR.mkdir(parents=True, exist_ok=True)
     html = (PUBLIC_DIR / "index.html").read_text(encoding="utf-8")
+    tokens_css = (PUBLIC_DIR / "css" / "tokens.css").read_text(encoding="utf-8")
     css = (PUBLIC_DIR / "css" / "styles.css").read_text(encoding="utf-8")
     geojson_str = (PUBLIC_DIR / "data" / "cariri_municipios_wgs84.geojson").read_text(encoding="utf-8")
     data_str = (PUBLIC_DIR / "data" / "cariri_dados.json").read_text(encoding="utf-8")
@@ -33,11 +34,16 @@ def build_standalone():
         for name in js_files
     )
 
-    # Inline CSS
+    # Inline CSS (tokens + styles)
     import re
     html = re.sub(
+        r'<link rel="stylesheet" href="css/tokens\.css[^"]*"\s*/?>\s*',
+        "",
+        html,
+    )
+    html = re.sub(
         r'<link rel="stylesheet" href="css/styles\.css[^"]*"\s*/?>',
-        lambda _: f"<style>\n{css}\n</style>",
+        lambda _: f"<style>\n{tokens_css}\n\n{css}\n</style>",
         html,
     )
 

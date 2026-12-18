@@ -15,13 +15,13 @@ window.AtlasCharts = (() => {
   function themeColors() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
     return {
-      text: dark ? "#c9d9e0" : "#3a4c54",
-      grid: dark ? "rgba(255,255,255,0.08)" : "rgba(18,53,64,0.08)",
-      accent: dark ? "#e06d44" : "#c5532d",
-      teal: dark ? "#4ea5bd" : "#1f7a5c",
-      ochre: dark ? "#e5ad49" : "#d4942a",
-      red: dark ? "#e55c52" : "#b8332a",
-      slate: dark ? "#6892a8" : "#123540",
+      text: dark ? "#c2b6a0" : "#594d3d",
+      grid: dark ? "rgba(242,235,221,0.08)" : "rgba(140,119,86,0.14)",
+      accent: dark ? "#e57a4a" : "#b84a27",
+      teal: dark ? "#48b387" : "#24664b",
+      ochre: dark ? "#d9a23b" : "#b98220",
+      red: dark ? "#e36459" : "#a62c22",
+      slate: dark ? "#9a8e79" : "#1d352e",
     };
   }
 
