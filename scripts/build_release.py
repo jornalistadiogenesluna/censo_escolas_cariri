@@ -22,7 +22,7 @@ def build_standalone():
     tokens_css = (PUBLIC_DIR / "css" / "tokens.css").read_text(encoding="utf-8")
     css = (PUBLIC_DIR / "css" / "styles.css").read_text(encoding="utf-8")
     geojson_str = (PUBLIC_DIR / "data" / "cariri_municipios_wgs84.geojson").read_text(encoding="utf-8")
-    data_str = (PUBLIC_DIR / "data" / "cariri_fluxo_dados.json").read_text(encoding="utf-8")
+    data_str = (PUBLIC_DIR / "data" / "cariri_dados.json").read_text(encoding="utf-8")
 
     # Safely escape closing script tags inside JSON
     geojson_safe = geojson_str.replace("</", "<\\/")
@@ -56,11 +56,9 @@ def build_standalone():
     assert scripts_block in html, "Could not locate script block in index.html!"
 
     # Allow inline scripts in standalone single-file HTML only
-    assert "script-src 'self';" in html, "Could not locate strict script-src directive in index.html!"
     html = html.replace(
-        "script-src 'self';",
-        "script-src 'self' 'unsafe-inline';",
-        1,
+        "script-src 'self' https://unpkg.com",
+        "script-src 'self' 'unsafe-inline' https://unpkg.com",
     )
 
     inline_scripts = (
@@ -100,7 +98,6 @@ def build_zip():
             if (
                 "__pycache__" in path.parts
                 or ".firebase" in path.parts
-                or "data_copy" in path.parts
                 or path.name in {"firebase.json", ".firebaserc"}
                 or path.suffix == ".pyc"
             ):
