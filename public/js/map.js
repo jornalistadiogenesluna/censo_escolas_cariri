@@ -1,694 +1,662 @@
 /* ==========================================================================
-   GIS & Cartography Module — Leaflet Choropleth, Jenks/Quantile, Basemaps
+   Atlas da Educação Rural do Cariri — Motor Cartográfico Vetorial SVG Nativo
+   Zero CDN externa | Projeção WGS84 com correção cos(-7.2°) | Escala multi-hue
    ========================================================================== */
+(() => {
+  'use strict';
 
-window.AtlasMap = (() => {
-  const INDICATORS = {
-    ativas: {
-      id: "ativas",
-      label: "Escolas Rurais Ativas",
-      unit: "escolas",
-      type: "anual",
-      diverging: false,
-      palette: ["#9cd4c8", "#769c36", "#efc438", "#ee7b26", "#c72c2a"],
-      format: (v) => fmtInt(v),
-      desc: "Total de escolas rurais em atividade (TP_SITUACAO_FUNCIONAMENTO = 1) no ano selecionado.",
-    },
-    total_matriculas: {
-      id: "total_matriculas",
-      label: "Matrículas Rurais",
-      unit: "matrículas",
-      type: "anual",
-      diverging: false,
-      palette: ["#8dc6db", "#6a9638", "#f0be35", "#ed7424", "#c42b2b"],
-      format: (v) => fmtInt(v),
-      desc: "Total de matrículas na educação básica em escolas rurais no ano selecionado.",
-    },
-    total_docentes: {
-      id: "total_docentes",
-      label: "Docentes Rurais",
-      unit: "docentes",
-      type: "anual",
-      diverging: false,
-      palette: ["#a7d9ce", "#227d96", "#7a9e34", "#f0ba32", "#e36222"],
-      format: (v) => fmtInt(v),
-      desc: "Total de docentes atuantes em escolas rurais no ano selecionado.",
-    },
-    razao_aluno_docente: {
-      id: "razao_aluno_docente",
-      label: "Razão Alunos / Docente",
-      unit: "alunos/doc.",
-      type: "anual",
-      diverging: false,
-      palette: ["#8ccfc7", "#769c36", "#f2c63d", "#f07c24", "#c72c2a"],
-      format: (v) => (v == null ? "—" : Number(v).toFixed(1).replace(".", ",")),
-      desc: "Média de matrículas por docente nas escolas rurais do município.",
-    },
-    inativas: {
-      id: "inativas",
-      label: "Escolas Inativas (Paralisadas + Extintas)",
-      unit: "escolas",
-      type: "anual",
-      diverging: false,
-      palette: ["#b8cf7a", "#f2cf44", "#f29427", "#e34d28", "#ab1d24"],
-      format: (v) => fmtInt(v),
-      desc: "Escolas rurais paralisadas ou extintas registradas no Censo no ano selecionado.",
-    },
-    densidade_ativas_100km2: {
-      id: "densidade_ativas_100km2",
-      label: "Densidade de Escolas Ativas (por 100 km²)",
-      unit: "esc./100 km²",
-      type: "anual",
-      diverging: false,
-      palette: ["#9cd4c8", "#769c36", "#efc438", "#ee7b26", "#c72c2a"],
-      format: (v) => (v == null ? "—" : Number(v).toFixed(2).replace(".", ",")),
-      desc: "Normalização espacial: escolas rurais ativas por 100 km² de área territorial (IBGE).",
-    },
-    saldo_ativas_2016_2025: {
-      id: "saldo_ativas_2016_2025",
-      label: "Saldo de Escolas Ativas (2016–2025)",
-      unit: "escolas",
-      type: "periodo",
-      diverging: true,
-      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
-      format: (v) => (v > 0 ? `+${fmtInt(v)}` : fmtInt(v)),
-      desc: "Diferença absoluta entre escolas rurais ativas em 2025 e 2016 (Censo Escolar INEP).",
-    },
-    var_pct_ativas_2016_2025: {
-      id: "var_pct_ativas_2016_2025",
-      label: "Variação % de Escolas Ativas (2016–2025)",
-      unit: "%",
-      type: "periodo",
-      diverging: true,
-      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
-      format: (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1).replace(".", ",")}%`),
-      desc: "Variação percentual de escolas rurais ativas no decênio 2016–2025.",
-    },
-    var_pct_matriculas_2016_2025: {
-      id: "var_pct_matriculas_2016_2025",
-      label: "Variação % de Matrículas (2016–2025)",
-      unit: "%",
-      type: "periodo",
-      diverging: true,
-      palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
-      format: (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1).replace(".", ",")}%`),
-      desc: "Variação percentual de matrículas rurais entre 2016 e 2025.",
-    },
-  };
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const COS_LAT = Math.cos((-7.2 * Math.PI) / 180);
 
-  Object.values(INDICATORS).forEach((ind) => {
-    if (Array.isArray(ind.palette)) Object.freeze(ind.palette);
-    Object.freeze(ind);
+  const PALETTES = Object.freeze({
+    light: Object.freeze({
+      multiHue: Object.freeze(['#228a8d', '#4c7a2c', '#c99b18', '#dc6a18', '#c42f2b']),
+      zeroFill: '#dce4d6',
+      nullFill: '#e6ebdc',
+      gridStroke: 'rgba(65, 82, 71, 0.14)',
+      compassText: '#415247',
+    }),
+    dark: Object.freeze({
+      multiHue: Object.freeze(['#38b5b2', '#82bd42', '#e5bd3b', '#f28735', '#f26450']),
+      zeroFill: '#25372f',
+      nullFill: '#1f2e28',
+      gridStroke: 'rgba(184, 199, 173, 0.14)',
+      compassText: '#b8c7ad',
+    }),
   });
-  Object.freeze(INDICATORS);
 
-  function fmtInt(n) {
-    if (n == null || Number.isNaN(Number(n))) return "—";
-    return Math.round(Number(n)).toLocaleString("pt-BR");
+  function isDarkTheme() {
+    return document.documentElement.dataset.theme === 'dark';
   }
 
-  // Exact Jenks Natural Breaks (Fisher-Jenks algorithm) for k classes
-  function jenksBreaks(values, k) {
-    const data = values.filter((v) => v != null && !Number.isNaN(v)).sort((a, b) => a - b);
-    const unique = [...new Set(data)];
-    if (unique.length <= k) {
-      if (unique.length === 0) return [0, 1];
-      return [unique[0], ...unique.slice(1)];
-    }
-    const n = data.length;
-    const lowerClassLimits = Array.from({ length: n + 1 }, () => new Array(k + 1).fill(0));
-    const varianceCombinations = Array.from({ length: n + 1 }, () => new Array(k + 1).fill(Infinity));
-
-    for (let i = 1; i <= k; i++) {
-      lowerClassLimits[1][i] = 1;
-      varianceCombinations[1][i] = 0;
-    }
-
-    for (let l = 2; l <= n; l++) {
-      let sum = 0, sumSq = 0, w = 0;
-      for (let m = 1; m <= l; m++) {
-        const lowerClassLimit = l - m + 1;
-        const val = data[lowerClassLimit - 1];
-        w++;
-        sum += val;
-        sumSq += val * val;
-        const variance = sumSq - (sum * sum) / w;
-        const i4 = lowerClassLimit - 1;
-        if (i4 !== 0) {
-          for (let j = 2; j <= k; j++) {
-            if (varianceCombinations[l][j] >= variance + varianceCombinations[i4][j - 1]) {
-              lowerClassLimits[l][j] = lowerClassLimit;
-              varianceCombinations[l][j] = variance + varianceCombinations[i4][j - 1];
-            }
-          }
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) {
+          node.setAttribute(k, String(v));
         }
       }
-      lowerClassLimits[l][1] = 1;
-      varianceCombinations[l][1] = sumSq - (sum * sum) / w;
     }
+    return node;
+  }
 
-    const breaks = new Array(k + 1);
-    breaks[k] = data[n - 1];
-    breaks[0] = data[0];
-    let countNum = k;
-    let kClass = n;
-    while (countNum >= 2) {
-      const idx = lowerClassLimits[kClass][countNum] - 1;
-      breaks[countNum - 1] = data[idx];
-      kClass = lowerClassLimits[kClass][countNum] - 1;
-      countNum--;
+  function clearEl(node) {
+    while (node && node.firstChild) {
+      node.removeChild(node.firstChild);
     }
-    return breaks;
   }
 
-  function quantileBreaks(values, k) {
-    const data = values.filter((v) => v != null && !Number.isNaN(v)).sort((a, b) => a - b);
-    if (data.length === 0) return [0, 1];
-    const breaks = [data[0]];
-    for (let i = 1; i < k; i++) {
-      const pos = (i * (data.length - 1)) / k;
-      const base = Math.floor(pos);
-      const rest = pos - base;
-      const val = data[base + 1] !== undefined ? data[base] + rest * (data[base + 1] - data[base]) : data[base];
-      breaks.push(val);
-    }
-    breaks.push(data[data.length - 1]);
-    return breaks;
-  }
-
-  function divergingBreaks(values) {
-    const valid = values.filter((v) => v != null && !Number.isNaN(v));
-    const min = Math.min(...valid, -1);
-    const max = Math.max(...valid, 1);
-    const negMid = min < 0 ? min * 0.45 : -0.5;
-    const posMid = max > 0 ? max * 0.45 : 0.5;
-    return [min, negMid, -0.0001, 0.0001, posMid, max];
-  }
-
-  let map = null;
-  let geoLayer = null;
-  let labelLayer = null;
-  let schoolClusterLayer = null;
-  let markersByCode = {};
-  let baseLayers = {};
-  let currentBasemap = "esri_street";
-  let showLabels = false;
-  let caririBounds = null;
-  let onSelectCallback = null;
-  let lastRenderState = null;
-  const viewHistory = [];
-
-  function escapeHtml(val) {
-    return String(val ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  const PIN_COLORS = {
-    1: "#628624", // Em Atividade — Verde Oliva
-    2: "#e09814", // Paralisada — Ouro Quente
-    3: "#c72c2a", // Extinta — Carmesim Quente
-  };
-
-  function makeSchoolPinIcon(sit, isGps) {
-    const color = PIN_COLORS[sit] || "#415247";
-    const stroke = isGps ? "#ebe2bc" : "#f2c44d";
-    const dash = isGps ? "" : 'stroke-dasharray="2.2 1.4"';
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="19" viewBox="0 0 24 32">
-        <path d="M12 1C6.2 1 1.5 5.7 1.5 11.5c0 7.6 10.5 19.5 10.5 19.5S22.5 19.1 22.5 11.5C22.5 5.7 17.8 1 12 1z"
-              fill="${color}" stroke="${stroke}" stroke-width="2" ${dash}/>
-        <circle cx="12" cy="11.5" r="${isGps ? "4.2" : "3.2"}" fill="#ebe2bc" fill-opacity="${isGps ? "0.95" : "0.7"}"/>
-      </svg>`;
-    return L.divIcon({
-      className: "school-pin-icon",
-      html: svg,
-      iconSize: [14, 19],
-      iconAnchor: [7, 18],
-      popupAnchor: [0, -16],
+  function formatNumber(val, decimals) {
+    if (val === null || val === undefined || Number.isNaN(val)) return '—';
+    const d = decimals || 0;
+    return Number(val).toLocaleString('pt-BR', {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d,
     });
   }
 
-  function fitCaririTight() {
-    if (!map || !caririBounds) return;
-    map.invalidateSize();
-    const kpiVisible = window.innerWidth > 820;
-    map.fitBounds(caririBounds, {
-      paddingTopLeft: [2, kpiVisible ? 64 : 4],
-      paddingBottomRight: [2, 4],
-      animate: false,
-    });
+  function projectLonLat(lon, lat) {
+    return [lon * COS_LAT, -lat];
   }
 
-  function init(containerId, geojson, onSelect) {
-    onSelectCallback = onSelect;
-    map = L.map(containerId, {
-      center: [-7.22, -39.48],
-      zoom: 9.7,
-      zoomSnap: 0.05,
-      zoomDelta: 0.5,
-      zoomControl: true,
-      preferCanvas: false,
-    });
-
-    baseLayers = {
-      carto_voyager: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        attribution: "&copy; OpenStreetMap &copy; CARTO | IBGE | INEP",
-        maxZoom: 20,
-      }),
-      esri_street: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-        attribution: "Tiles &copy; Esri | IBGE | INEP",
-        maxZoom: 19,
-      }),
-      google_hybrid: L.tileLayer("https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
-        subdomains: ["mt0", "mt1", "mt2", "mt3"],
-        attribution: "&copy; Google Satellite Hybrid | IBGE | INEP",
-        maxZoom: 20,
-      }),
-      osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors | IBGE | INEP",
-        maxZoom: 18,
-      }),
+  function ringCentroid(ring) {
+    let area2 = 0;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0, len = ring.length - 1; i < len; i += 1) {
+      const [x0, y0] = ring[i];
+      const [x1, y1] = ring[i + 1];
+      const cross = x0 * y1 - x1 * y0;
+      area2 += cross;
+      cx += (x0 + x1) * cross;
+      cy += (y0 + y1) * cross;
+    }
+    if (Math.abs(area2) < 1e-9) {
+      let sx = 0;
+      let sy = 0;
+      const n = Math.max(1, ring.length);
+      for (const pt of ring) {
+        sx += pt[0];
+        sy += pt[1];
+      }
+      return { x: sx / n, y: sy / n, area: 0 };
+    }
+    return {
+      x: cx / (3 * area2),
+      y: cy / (3 * area2),
+      area: Math.abs(area2) * 0.5,
     };
+  }
 
-    baseLayers.esri_street.addTo(map);
-    L.control.scale({ metric: true, imperial: false, maxWidth: 155, position: "bottomleft" }).addTo(map);
+  function buildQuantileClassifier(values, decimals, hasZeroClass) {
+    const pal = isDarkTheme() ? PALETTES.dark : PALETTES.light;
+    const colors = pal.multiHue;
 
-    labelLayer = L.layerGroup();
-    geoLayer = L.geoJSON(geojson, {
-      style: () => ({ weight: 1.4, color: "#415247", fillOpacity: 0.38 }),
-      onEachFeature: (feature, layer) => {
-        const clearFill = () => {
-          layer.setStyle({ weight: 2.6, color: "#24352d", fillOpacity: 0 });
-        };
-        const restoreFill = () => {
-          const cod = String(feature.properties.CD_MUN);
-          const st = lastRenderState;
-          const isSelected = st ? st.selectedMun === cod : false;
-          const inScope = st ? st.rgi === "ALL" || feature.properties.NM_RGI === st.rgi : true;
-          const baseOpacity = layer._baseFillOpacity ?? (inScope ? (isSelected ? 0.52 : 0.38) : 0.12);
-          layer.setStyle({
-            fillOpacity: baseOpacity,
-            weight: isSelected ? 3 : 1.2,
-            color: isSelected ? "#d45316" : inScope ? "#415247" : "#8a998e",
-          });
-        };
-        layer.on({
-          mouseover: clearFill,
-          mouseout: restoreFill,
-          touchstart: clearFill,
-          touchend: restoreFill,
-          touchcancel: restoreFill,
-          click: () => {
-            if (onSelectCallback) onSelectCallback(String(feature.properties.CD_MUN));
-          },
-        });
-      },
-    }).addTo(map);
+    const clean = values
+      .filter((v) => v !== null && v !== undefined && !Number.isNaN(v))
+      .map(Number);
 
-    caririBounds = geoLayer.getBounds();
-    fitCaririTight();
-    setTimeout(fitCaririTight, 150);
+    const positives = hasZeroClass ? clean.filter((v) => v > 0) : clean.slice();
+    positives.sort((a, b) => a - b);
 
-    // MarkerCluster layer for geolocated rural schools
-    if (typeof L.markerClusterGroup === "function") {
-      schoolClusterLayer = L.markerClusterGroup({
-        maxClusterRadius: 34,
-        disableClusteringAtZoom: 13,
-        spiderfyOnMaxZoom: true,
-        showCoverageOnHover: false,
-        iconCreateFunction: (cluster) => {
-          const count = cluster.getChildCount();
-          const cls = count >= 40 ? "cluster-lg" : count >= 15 ? "cluster-md" : "";
-          const size = count >= 40 ? 24 : count >= 15 ? 21 : 18;
-          return L.divIcon({
-            html: `<div class="school-cluster-icon ${cls}" style="width:${size}px;height:${size}px">${count}</div>`,
-            className: "school-pin-icon",
-            iconSize: [size, size],
-          });
+    if (positives.length === 0) {
+      return {
+        colorFor(v) {
+          if (v === null || v === undefined || Number.isNaN(v)) return pal.nullFill;
+          return pal.zeroFill;
         },
-      }).addTo(map);
-      schoolClusterLayer.on("clusterclick", () => pushHistory());
-    } else {
-      schoolClusterLayer = L.layerGroup().addTo(map);
+        legend: [{ color: pal.zeroFill, label: '0 (sem registros)' }],
+      };
     }
 
-    return map;
-  }
+    const uniqueSorted = [...new Set(positives)];
+    const numClasses = Math.min(colors.length, uniqueSorted.length);
 
-  function pushHistory() {
-    if (!map) return;
-    const prevSelected = lastRenderState ? lastRenderState.selectedMun : null;
-    viewHistory.push({
-      center: map.getCenter(),
-      zoom: map.getZoom(),
-      selectedMun: prevSelected,
-    });
-    if (viewHistory.length > 20) viewHistory.shift();
-    updateBackButton();
-  }
-
-  function updateBackButton() {
-    const btn = document.getElementById("btn-map-back");
-    if (!btn) return;
-    const hasSelected = Boolean(lastRenderState && lastRenderState.selectedMun);
-    btn.disabled = viewHistory.length === 0 && !hasSelected;
-  }
-
-  function goBack(onRestoreState) {
-    if (!map) return;
-    if (viewHistory.length > 0) {
-      const prev = viewHistory.pop();
-      map.setView(prev.center, prev.zoom, { animate: true, duration: 0.4 });
-      if (typeof onRestoreState === "function") {
-        onRestoreState(prev.selectedMun);
+    if (numClasses === 1) {
+      const singleVal = uniqueSorted[0];
+      const activeColor = colors[2];
+      const legend = [];
+      if (hasZeroClass && clean.some((v) => v === 0)) {
+        legend.push({ color: pal.zeroFill, label: '0' });
       }
-      updateBackButton();
-      return;
+      legend.push({ color: activeColor, label: formatNumber(singleVal, decimals) });
+      return {
+        colorFor(v) {
+          if (v === null || v === undefined || Number.isNaN(v)) return pal.nullFill;
+          if (hasZeroClass && v === 0) return pal.zeroFill;
+          return activeColor;
+        },
+        legend,
+      };
     }
-    fitCaririTight();
-    if (typeof onRestoreState === "function") {
-      onRestoreState(null);
+
+    const breaks = [];
+    for (let i = 1; i < numClasses; i += 1) {
+      const idx = Math.floor((i * positives.length) / numClasses);
+      breaks.push(positives[Math.min(positives.length - 1, idx)]);
     }
-    updateBackButton();
-  }
 
-  function setBasemap(key) {
-    if (!map || !baseLayers[key] || key === currentBasemap) return;
-    map.removeLayer(baseLayers[currentBasemap]);
-    baseLayers[key].addTo(map);
-    currentBasemap = key;
-  }
-
-  function toggleLabels() {
-    showLabels = !showLabels;
-    if (showLabels) {
-      labelLayer.addTo(map);
-    } else {
-      map.removeLayer(labelLayer);
+    const thresholds = [];
+    for (const b of breaks) {
+      if (thresholds.length === 0 || b > thresholds[thresholds.length - 1]) {
+        thresholds.push(b);
+      }
     }
-    return showLabels;
+
+    const classCount = Math.min(colors.length, thresholds.length + 1);
+    const chosenColors = [];
+    for (let i = 0; i < classCount; i += 1) {
+      const colorIdx = classCount === 1
+        ? 2
+        : Math.round((i * (colors.length - 1)) / (classCount - 1));
+      chosenColors.push(colors[colorIdx]);
+    }
+
+    const minV = positives[0];
+    const maxV = positives[positives.length - 1];
+    const legend = [];
+
+    if (hasZeroClass && clean.some((v) => v === 0)) {
+      legend.push({ color: pal.zeroFill, label: '0' });
+    }
+
+    for (let i = 0; i < classCount; i += 1) {
+      const low = i === 0 ? minV : thresholds[i - 1];
+      const high = i === classCount - 1 ? maxV : thresholds[i];
+      const lowText = formatNumber(low, decimals);
+      const highText = formatNumber(high, decimals);
+      const label = low === high ? lowText : (i === 0 ? `${lowText}–${highText}` : `>${lowText}–${highText}`);
+      legend.push({ color: chosenColors[i], label });
+    }
+
+    return {
+      colorFor(v) {
+        if (v === null || v === undefined || Number.isNaN(v)) return pal.nullFill;
+        if (hasZeroClass && v === 0) return pal.zeroFill;
+        for (let i = 0; i < thresholds.length; i += 1) {
+          if (v <= thresholds[i]) {
+            return chosenColors[Math.min(i, chosenColors.length - 1)];
+          }
+        }
+        return chosenColors[chosenColors.length - 1];
+      },
+      legend,
+    };
   }
 
-  function resetZoom() {
-    viewHistory.length = 0;
-    fitCaririTight();
-    updateBackButton();
-  }
+  function createMapView(options) {
+    const container = options.container;
+    const legendContainer = options.legendContainer;
+    const tooltipEl = options.tooltipEl;
+    const geojson = options.geojson;
+    const onSelect = typeof options.onSelect === 'function' ? options.onSelect : () => {};
+    const onHover = typeof options.onHover === 'function' ? options.onHover : () => {};
 
-  function focusMunicipality(cdMun) {
-    if (!geoLayer || !map) return;
-    pushHistory();
-    const kpiVisible = window.innerWidth > 820;
-    geoLayer.eachLayer((layer) => {
-      if (String(layer.feature.properties.CD_MUN) === String(cdMun)) {
-        map.fitBounds(layer.getBounds(), {
-          paddingTopLeft: [24, kpiVisible ? 82 : 24],
-          paddingBottomRight: [24, 24],
-          maxZoom: 13,
-          animate: true,
-          duration: 0.45,
+    const BASE_W = 800;
+    const BASE_H = 560;
+    const PAD = 34;
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+
+    const rawFeatures = (geojson && Array.isArray(geojson.features) ? geojson.features : []).map((feat) => {
+      const code = Number(feat.properties && (feat.properties.CD_MUN || feat.properties.co_municipio));
+      const name = String((feat.properties && (feat.properties.NM_MUN || feat.properties.no_municipio)) || code);
+      const geom = feat.geometry || {};
+      const polygons = geom.type === 'Polygon'
+        ? [geom.coordinates]
+        : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+
+      const projectedPolys = polygons.map((poly) =>
+        poly.map((ring) =>
+          ring.map(([lon, lat]) => {
+            const pt = projectLonLat(lon, lat);
+            if (pt[0] < minX) minX = pt[0];
+            if (pt[0] > maxX) maxX = pt[0];
+            if (pt[1] < minY) minY = pt[1];
+            if (pt[1] > maxY) maxY = pt[1];
+            return pt;
+          })
+        )
+      );
+
+      return { code, name, projectedPolys };
+    });
+
+    const spanX = Math.max(1e-6, maxX - minX);
+    const spanY = Math.max(1e-6, maxY - minY);
+    const scale = Math.min((BASE_W - PAD * 2) / spanX, (BASE_H - PAD * 2) / spanY);
+    const offsetX = (BASE_W - spanX * scale) * 0.5;
+    const offsetY = (BASE_H - spanY * scale) * 0.5;
+
+    function toSvgPoint(pt) {
+      return [
+        offsetX + (pt[0] - minX) * scale,
+        offsetY + (pt[1] - minY) * scale,
+      ];
+    }
+
+    const features = rawFeatures.map((f) => {
+      const pathParts = [];
+      let bestCentroid = { x: BASE_W * 0.5, y: BASE_H * 0.5, area: -1 };
+
+      for (const poly of f.projectedPolys) {
+        poly.forEach((ring, ringIdx) => {
+          const svgRing = ring.map(toSvgPoint);
+          if (svgRing.length === 0) return;
+          let seg = `M${svgRing[0][0].toFixed(1)},${svgRing[0][1].toFixed(1)}`;
+          for (let i = 1; i < svgRing.length; i += 1) {
+            seg += `L${svgRing[i][0].toFixed(1)},${svgRing[i][1].toFixed(1)}`;
+          }
+          seg += 'Z';
+          pathParts.push(seg);
+
+          if (ringIdx === 0) {
+            const c = ringCentroid(svgRing);
+            if (c.area > bestCentroid.area) {
+              bestCentroid = c;
+            }
+          }
         });
       }
-    });
-  }
 
-  function getValueForMun(data, cdMun, indicatorId, year) {
-    const ind = INDICATORS[indicatorId];
-    if (!ind) return null;
-    if (ind.type === "periodo") {
-      const row = data.periodo[cdMun];
-      return row ? row[indicatorId] : null;
-    }
-    const row = data.anual[String(year)]?.[cdMun];
-    return row ? row[indicatorId] : null;
-  }
-
-  function getColor(val, breaks, palette, diverging) {
-    if (val == null || Number.isNaN(Number(val))) return "#d5d8dc";
-    if (diverging) {
-      // 5 classes: [min..negMid], [negMid..-eps], [-eps..+eps] (zero), [+eps..posMid], [posMid..max]
-      if (val < breaks[1]) return palette[0];
-      if (val < breaks[2]) return palette[1];
-      if (val <= breaks[3]) return palette[2];
-      if (val <= breaks[4]) return palette[3];
-      return palette[4];
-    }
-    for (let i = 0; i < palette.length; i++) {
-      if (val <= breaks[i + 1] || i === palette.length - 1) return palette[i];
-    }
-    return palette[palette.length - 1];
-  }
-
-  function render(data, state) {
-    if (!geoLayer) return;
-    lastRenderState = state;
-    const ind = INDICATORS[state.indicator];
-
-    // Collect values for active RGI scope
-    const vals = [];
-    geoLayer.eachLayer((layer) => {
-      const props = layer.feature.properties;
-      if (state.rgi !== "ALL" && props.NM_RGI !== state.rgi) return;
-      const v = getValueForMun(data, String(props.CD_MUN), state.indicator, state.year);
-      if (v != null && !Number.isNaN(v)) vals.push(Number(v));
+      return {
+        code: f.code,
+        name: f.name,
+        d: pathParts.join(' '),
+        cx: bestCentroid.x,
+        cy: bestCentroid.y,
+      };
     });
 
-    const breaks = ind.diverging
-      ? divergingBreaks(vals)
-      : state.classMethod === "quantile"
-      ? quantileBreaks(vals, 5)
-      : jenksBreaks(vals, 5);
+    clearEl(container);
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${BASE_W} ${BASE_H}`,
+      role: 'img',
+      'aria-label': 'Mapa vetorial coroplético dos 29 municípios da Região do Cariri',
+      preserveAspectRatio: 'xMidYMid meet',
+    });
 
-    const classCounts = new Array(5).fill(0);
+    const gridLayer = svgEl('g', { class: 'map-grid-layer', 'aria-hidden': 'true' });
+    const polyLayer = svgEl('g', { class: 'map-poly-layer' });
+    const labelLayer = svgEl('g', { class: 'map-label-layer', 'aria-hidden': 'true' });
+    const viewport = svgEl('g', { class: 'map-viewport' });
 
-    geoLayer.eachLayer((layer) => {
-      const props = layer.feature.properties;
-      const cd = String(props.CD_MUN);
-      const inScope = state.rgi === "ALL" || props.NM_RGI === state.rgi;
-      const val = getValueForMun(data, cd, state.indicator, state.year);
-      const isSelected = state.selectedMun === cd;
+    for (let x = 80; x < BASE_W; x += 120) {
+      gridLayer.appendChild(svgEl('line', {
+        x1: x, y1: 16, x2: x, y2: BASE_H - 16,
+        stroke: 'currentColor', 'stroke-opacity': '0.07', 'stroke-dasharray': '3 5',
+      }));
+    }
+    for (let y = 70; y < BASE_H; y += 110) {
+      gridLayer.appendChild(svgEl('line', {
+        x1: 16, y1: y, x2: BASE_W - 16, y2: y,
+        stroke: 'currentColor', 'stroke-opacity': '0.07', 'stroke-dasharray': '3 5',
+      }));
+    }
 
-      let fillColor = "#d0d5d8";
-      if (inScope && val != null) {
-        fillColor = getColor(val, breaks, ind.palette, ind.diverging);
-        const idx = ind.palette.indexOf(fillColor);
-        if (idx >= 0) classCounts[idx]++;
+    const compass = svgEl('g', { transform: `translate(${BASE_W - 44}, 82)`, 'aria-hidden': 'true' });
+    compass.appendChild(svgEl('circle', {
+      cx: 0, cy: 0, r: 16,
+      fill: 'none', stroke: 'currentColor', 'stroke-opacity': '0.28', 'stroke-width': '1',
+    }));
+    compass.appendChild(svgEl('polygon', {
+      points: '0,-12 4,2 0,-1 -4,2',
+      fill: 'var(--olive)',
+    }));
+    const northText = svgEl('text', {
+      x: 0, y: 12, 'text-anchor': 'middle',
+      'font-family': 'var(--font-mono)', 'font-size': '8.5', 'font-weight': '700',
+      fill: 'currentColor', 'fill-opacity': '0.72',
+    });
+    northText.textContent = 'N';
+    compass.appendChild(northText);
+
+    viewport.appendChild(polyLayer);
+    viewport.appendChild(labelLayer);
+    svg.appendChild(gridLayer);
+    svg.appendChild(viewport);
+    svg.appendChild(compass);
+    container.appendChild(svg);
+
+    const pathByCode = new Map();
+    const labelByCode = new Map();
+    let currentDataByCode = new Map();
+    let currentMetric = null;
+    let currentYear = 2025;
+    let selectedCode = null;
+    let hoveredCode = null;
+    let showLabels = true;
+
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let dragStart = null;
+    let draggedMoved = false;
+
+    function applyTransform() {
+      const cx = BASE_W * 0.5;
+      const cy = BASE_H * 0.5;
+      const maxPanX = (BASE_W * (zoom - 1)) * 0.55;
+      const maxPanY = (BASE_H * (zoom - 1)) * 0.55;
+      panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+      panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+      const tx = cx - cx * zoom + panX;
+      const ty = cy - cy * zoom + panY;
+      viewport.setAttribute('transform', `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) scale(${zoom.toFixed(3)})`);
+      const labelFont = Math.max(6.2, 9.4 / Math.sqrt(zoom));
+      for (const lbl of labelByCode.values()) {
+        lbl.setAttribute('font-size', labelFont.toFixed(1));
+      }
+    }
+
+    function showTooltip(code, clientX, clientY) {
+      if (!tooltipEl) return;
+      const row = currentDataByCode.get(code);
+      const feat = features.find((f) => f.code === code);
+      if (!feat || !row || !currentMetric) {
+        tooltipEl.hidden = true;
+        return;
       }
 
-      const baseFillOpacity = inScope ? (isSelected ? 0.52 : 0.38) : 0.12;
-      layer._baseFillOpacity = baseFillOpacity;
-      layer.setStyle({
-        fillColor,
-        fillOpacity: baseFillOpacity,
-        weight: isSelected ? 3 : 1.2,
-        color: isSelected ? "#d45316" : inScope ? "#415247" : "#8a998e",
-        dashArray: inScope ? null : "3 3",
-      });
+      clearEl(tooltipEl);
+      const title = document.createElement('div');
+      title.className = 'tt-title';
+      title.textContent = `${feat.name} (${currentYear})`;
+      tooltipEl.appendChild(title);
 
-      if (isSelected) layer.bringToFront();
-
-      // Dynamic Tooltip
-      const anRow = data.anual[String(state.year)]?.[cd];
-      const perRow = data.periodo[cd];
-      const tooltipHtml = `
-        <div style="min-width:180px">
-          <div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">${escapeHtml(props.NM_MUN)}</div>
-          <div style="font-size:0.78rem;margin-bottom:4px;">
-            <span style="opacity:0.78">${escapeHtml(ind.label)}:</span>
-            <strong style="color:var(--warm-num)">${escapeHtml(ind.format(val))}</strong>
-          </div>
-          ${
-            anRow
-              ? `<div style="font-size:0.71rem;opacity:0.88;border-top:1px solid var(--border);padding-top:4px;display:flex;justify-content:space-between;gap:10px;">
-                  <span>Ativas (${Number(state.year)}): <b style="color:var(--olive)">${fmtInt(anRow.ativas)}</b></span>
-                  <span>Matr.: <b style="color:var(--warm-num)">${fmtInt(anRow.total_matriculas)}</b></span>
-                 </div>`
-              : ""
-          }
-          ${
-            perRow
-              ? `<div style="font-size:0.7rem;opacity:0.82;margin-top:2px;">Saldo 2016–2025: <b style="color:var(--warm-pct)">${perRow.saldo_ativas_2016_2025 > 0 ? "+" : ""}${Number(perRow.saldo_ativas_2016_2025)}</b> (${Number(perRow.var_pct_ativas_2016_2025)}%)</div>`
-              : ""
-          }
-        </div>
-      `;
-      layer.unbindTooltip();
-      layer.bindTooltip(tooltipHtml, { sticky: true, className: "cariri-tooltip", direction: "auto" });
-    });
-
-    const pinStats = renderSchoolPins(data, state);
-    renderLegend(ind, breaks, classCounts, state, pinStats);
-    updateBackButton();
-  }
-
-  const DEP_LABELS = { 1: "Federal", 2: "Estadual", 3: "Municipal", 4: "Privada" };
-  const SIT_LABELS = { 1: "Em Atividade", 2: "Paralisada", 3: "Extinta" };
-
-  function renderSchoolPins(data, state) {
-    if (!schoolClusterLayer) return { total: 0, gps: 0 };
-    schoolClusterLayer.clearLayers();
-    markersByCode = {};
-
-    const pinFilter = state.pinFilter || "ALL";
-    if (pinFilter === "NONE" || !data.escolas_geo) {
-      return { total: 0, gps: 0 };
-    }
-
-    const markers = [];
-    let gpsCount = 0;
-
-    for (const e of data.escolas) {
-      const [ano, codEnt, nome, codMun, dep, sit, mat, doc, func, alerta] = e;
-      if (ano !== state.year) continue;
-
-      const munInfo = data.periodo[String(codMun)];
-      if (!munInfo) continue;
-      if (state.rgi !== "ALL" && munInfo.NM_RGI !== state.rgi) continue;
-      if (state.selectedMun && String(codMun) !== state.selectedMun) continue;
-
-      if (pinFilter === "ATIVAS" && sit !== 1) continue;
-      if (pinFilter === "INATIVAS" && sit === 1) continue;
-
-      const geo = data.escolas_geo[String(codEnt)];
-      if (!geo) continue;
-      const [lat, lon, prec, addr] = geo;
-      const isGps = prec === 1;
-      if (pinFilter === "GPS_ONLY" && !isGps) continue;
-      if (isGps) gpsCount++;
-
-      const marker = L.marker([lat, lon], { icon: makeSchoolPinIcon(sit, isGps) });
-      const sitColor = PIN_COLORS[sit] || "#415247";
-      const safeLat = Number(lat).toFixed(5);
-      const safeLon = Number(lon).toFixed(5);
-      const popupHtml = `
-        <div class="school-popup">
-          <h4>${escapeHtml(nome)}</h4>
-          <div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
-            <span style="background:${sitColor}24;color:${sitColor};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">${escapeHtml(SIT_LABELS[sit] || "—")}</span>
-            <span style="background:${isGps ? "var(--positive-soft)" : "var(--warning-soft)"};color:${isGps ? "var(--olive)" : "var(--warning)"};padding:2px 7px;border-radius:999px;font-weight:700;font-size:0.7rem;">
-              ${isGps ? "GPS Oficial INEP" : "Aprox. Município"}
-            </span>
-          </div>
-          <div class="sp-row"><span>Cód. INEP</span><b class="mono">${Number(codEnt)}</b></div>
-          <div class="sp-row"><span>Município</span><b>${escapeHtml(munInfo.NO_MUNICIPIO)}</b></div>
-          <div class="sp-row"><span>Dependência</span><b>${escapeHtml(DEP_LABELS[dep] || "—")}</b></div>
-          <div class="sp-row"><span>Matrículas (${Number(ano)})</span><b>${fmtInt(mat)}</b></div>
-          <div class="sp-row"><span>Docentes / Func.</span><b>${fmtInt(doc)} / ${fmtInt(func)}</b></div>
-          ${addr ? `<div style="margin-top:6px;font-size:0.73rem;color:var(--text-muted);"><b>Endereço:</b> ${escapeHtml(addr)}</div>` : ""}
-          <div style="margin-top:4px;font-size:0.7rem;color:var(--text-subtle);" class="mono">Lat: ${safeLat} · Lon: ${safeLon}</div>
-          ${alerta ? `<div style="margin-top:4px;color:var(--warm-num);font-weight:700;font-size:0.72rem;">⚠ Alerta Censo: Ativa sem equipe/alunos</div>` : ""}
-          <a class="sp-link" href="https://www.google.com/maps?q=${encodeURIComponent(safeLat + "," + safeLon)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps ↗</a>
-        </div>
-      `;
-      marker.bindPopup(popupHtml, { maxWidth: 300 });
-      markersByCode[String(codEnt)] = marker;
-      markers.push(marker);
-    }
-
-    if (typeof schoolClusterLayer.addLayers === "function") {
-      schoolClusterLayer.addLayers(markers);
-    } else {
-      markers.forEach((m) => schoolClusterLayer.addLayer(m));
-    }
-
-    return { total: markers.length, gps: gpsCount };
-  }
-
-  function focusSchool(codEnt) {
-    const marker = markersByCode[String(codEnt)];
-    if (!marker || !map) return;
-    pushHistory();
-    const latlng = marker.getLatLng();
-    if (typeof schoolClusterLayer.zoomToShowLayer === "function") {
-      schoolClusterLayer.zoomToShowLayer(marker, () => {
-        map.setView(latlng, Math.max(map.getZoom(), 15));
-        marker.openPopup();
-      });
-    } else {
-      map.setView(latlng, 15);
-      marker.openPopup();
-    }
-  }
-
-  function renderLegend(ind, breaks, classCounts, state, pinStats) {
-    const el = document.getElementById("map-legend");
-    if (!el) return;
-    const methodLabel = ind.diverging
-      ? "Escala Divergente (centro = 0)"
-      : state.classMethod === "quantile"
-      ? "Quantis (5 classes)"
-      : "Quebras Naturais — Jenks";
-
-    let itemsHtml = "";
-    if (ind.diverging) {
-      const labels = [
-        `< ${ind.format(breaks[1])}`,
-        `${ind.format(breaks[1])} a < 0`,
-        `Estável (0)`,
-        `> 0 a ${ind.format(breaks[4])}`,
-        `> ${ind.format(breaks[4])}`,
+      const items = [
+        [currentMetric.shortLabel, formatNumber(row[currentMetric.key], currentMetric.decimals)],
+        ['Escolas na base', formatNumber(row.qtd_escolas_na_base, 0)],
+        ['Ativas', formatNumber(row.ativas_no_ano, 0)],
+        ['Paralisadas / Extintas', `${formatNumber(row.paralisadas_no_ano, 0)} / ${formatNumber(row.extintas_no_ano, 0)}`],
+        ['Matrículas', formatNumber(row.total_matriculas, 0)],
+        ['Docentes', formatNumber(row.total_docentes, 0)],
+        ['Razão al./doc.', formatNumber(row.razao_aluno_docente, 2)],
       ];
-      for (let i = 0; i < 5; i++) {
-        itemsHtml += `
-          <div class="legend-item">
-            <div class="legend-left">
-              <span class="legend-swatch" style="background:${escapeHtml(ind.palette[i])}"></span>
-              <span>${escapeHtml(labels[i])}</span>
-            </div>
-            <span class="legend-count">${escapeHtml(classCounts[i])} mun.</span>
-          </div>`;
+
+      for (const [k, v] of items) {
+        const line = document.createElement('div');
+        line.className = 'tt-row';
+        const sKey = document.createElement('span');
+        sKey.textContent = k;
+        const sVal = document.createElement('span');
+        sVal.className = 'tt-val';
+        sVal.textContent = v;
+        line.appendChild(sKey);
+        line.appendChild(sVal);
+        tooltipEl.appendChild(line);
       }
-    } else {
-      for (let i = 0; i < 5; i++) {
-        const lo = breaks[i];
-        const hi = breaks[i + 1] !== undefined ? breaks[i + 1] : breaks[breaks.length - 1];
-        itemsHtml += `
-          <div class="legend-item">
-            <div class="legend-left">
-              <span class="legend-swatch" style="background:${escapeHtml(ind.palette[i])}"></span>
-              <span>${escapeHtml(ind.format(lo))} – ${escapeHtml(ind.format(hi))}</span>
-            </div>
-            <span class="legend-count">${escapeHtml(classCounts[i])} mun.</span>
-          </div>`;
+
+      tooltipEl.hidden = false;
+      const hostRect = container.getBoundingClientRect();
+      const ttRect = tooltipEl.getBoundingClientRect();
+      let left = clientX - hostRect.left + 14;
+      let top = clientY - hostRect.top - 12;
+      if (left + ttRect.width > hostRect.width - 10) {
+        left = Math.max(10, clientX - hostRect.left - ttRect.width - 14);
+      }
+      if (top + ttRect.height > hostRect.height - 10) {
+        top = Math.max(10, hostRect.height - ttRect.height - 10);
+      }
+      if (top < 54) top = 54;
+      tooltipEl.style.left = `${Math.round(left)}px`;
+      tooltipEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function hideTooltip() {
+      if (tooltipEl) tooltipEl.hidden = true;
+    }
+
+    function syncHighlightClasses() {
+      for (const [code, pathNode] of pathByCode.entries()) {
+        const isSel = selectedCode !== null && code === selectedCode;
+        const isHov = hoveredCode !== null && code === hoveredCode;
+        const isDim = selectedCode !== null && !isSel && !isHov;
+        pathNode.classList.toggle('is-selected', isSel);
+        pathNode.classList.toggle('is-hovered', isHov);
+        pathNode.classList.toggle('is-dimmed', isDim);
+        if (isSel || isHov) {
+          polyLayer.appendChild(pathNode);
+        }
       }
     }
 
-    const pinsHtml =
-      pinStats && pinStats.total > 0
-        ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border);font-size:0.64rem;line-height:1.25;">
-            <div style="font-weight:800;margin-bottom:2px;">Escolas (<span style="color:var(--warm-num)">${escapeHtml(fmtInt(pinStats.total))}</span>)</div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <span><b style="color:var(--stat-ativas)">●</b> Ativa</span>
-              <span><b style="color:var(--stat-paralisadas)">●</b> Paral.</span>
-              <span><b style="color:var(--stat-extintas)">●</b> Ext.</span>
-            </div>
-          </div>`
-        : "";
+    for (const feat of features) {
+      const pathNode = svgEl('path', {
+        d: feat.d,
+        'fill-rule': 'evenodd',
+        class: 'mun-poly',
+        tabindex: '0',
+        role: 'button',
+        'data-code': feat.code,
+        'aria-label': feat.name,
+      });
 
-    el.innerHTML = `
-      <div class="legend-title">${escapeHtml(ind.label)}${ind.type === "anual" ? ` (${escapeHtml(state.year)})` : ""}</div>
-      <div class="legend-subtitle">${escapeHtml(methodLabel)} · EPSG:4326</div>
-      ${itemsHtml}
-      ${pinsHtml}
-    `;
+      pathNode.addEventListener('pointerenter', (ev) => {
+        hoveredCode = feat.code;
+        syncHighlightClasses();
+        showTooltip(feat.code, ev.clientX, ev.clientY);
+        onHover(feat.code);
+      });
+
+      pathNode.addEventListener('pointermove', (ev) => {
+        if (!isDragging) {
+          showTooltip(feat.code, ev.clientX, ev.clientY);
+        }
+      });
+
+      pathNode.addEventListener('pointerleave', () => {
+        if (hoveredCode === feat.code) {
+          hoveredCode = null;
+          syncHighlightClasses();
+          hideTooltip();
+          onHover(null);
+        }
+      });
+
+      pathNode.addEventListener('focus', () => {
+        hoveredCode = feat.code;
+        syncHighlightClasses();
+        const r = pathNode.getBoundingClientRect();
+        showTooltip(feat.code, r.left + r.width * 0.5, r.top + r.height * 0.5);
+        onHover(feat.code);
+      });
+
+      pathNode.addEventListener('blur', () => {
+        if (hoveredCode === feat.code) {
+          hoveredCode = null;
+          syncHighlightClasses();
+          hideTooltip();
+          onHover(null);
+        }
+      });
+
+      pathNode.addEventListener('click', () => {
+        if (draggedMoved) return;
+        onSelect(feat.code === selectedCode ? null : feat.code);
+      });
+
+      pathNode.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          onSelect(feat.code === selectedCode ? null : feat.code);
+        }
+      });
+
+      polyLayer.appendChild(pathNode);
+      pathByCode.set(feat.code, pathNode);
+
+      const lbl = svgEl('text', {
+        x: feat.cx.toFixed(1),
+        y: feat.cy.toFixed(1),
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        class: 'mun-label',
+      });
+      lbl.textContent = feat.name;
+      labelLayer.appendChild(lbl);
+      labelByCode.set(feat.code, lbl);
+    }
+
+    // Pan & Wheel Zoom
+    container.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || zoom <= 1.01) return;
+      isDragging = true;
+      draggedMoved = false;
+      dragStart = { x: ev.clientX, y: ev.clientY, panX, panY };
+      container.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (ev) => {
+      if (!isDragging || !dragStart) return;
+      const dx = ev.clientX - dragStart.x;
+      const dy = ev.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 4) draggedMoved = true;
+      const rect = container.getBoundingClientRect();
+      const ratioX = BASE_W / Math.max(1, rect.width);
+      const ratioY = BASE_H / Math.max(1, rect.height);
+      panX = dragStart.panX + dx * ratioX;
+      panY = dragStart.panY + dy * ratioY;
+      applyTransform();
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      dragStart = null;
+      container.classList.remove('is-dragging');
+      setTimeout(() => { draggedMoved = false; }, 0);
+    });
+
+    container.addEventListener('wheel', (ev) => {
+      if (!ev.ctrlKey && zoom <= 1 && ev.deltaY > 0) return;
+      ev.preventDefault();
+      const factor = ev.deltaY < 0 ? 1.18 : 0.85;
+      zoom = Math.max(1, Math.min(4.5, zoom * factor));
+      if (zoom <= 1.02) {
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+      }
+      applyTransform();
+    }, { passive: false });
+
+    function renderLegend(legendItems, metricMeta) {
+      if (!legendContainer) return;
+      clearEl(legendContainer);
+
+      const title = document.createElement('div');
+      title.className = 'legend-title';
+      title.textContent = `${metricMeta.shortLabel} · Escala policromática`;
+      legendContainer.appendChild(title);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'legend-classes';
+      for (const item of legendItems) {
+        const chip = document.createElement('span');
+        chip.className = 'legend-chip';
+        const sw = document.createElement('i');
+        sw.className = 'legend-box';
+        sw.style.backgroundColor = item.color;
+        const txt = document.createElement('span');
+        txt.textContent = item.label;
+        chip.appendChild(sw);
+        chip.appendChild(txt);
+        wrap.appendChild(chip);
+      }
+      legendContainer.appendChild(wrap);
+    }
+
+    function update(yearRows, metricMeta, year, pinnedCode) {
+      currentMetric = metricMeta;
+      currentYear = year;
+      selectedCode = pinnedCode;
+      currentDataByCode = new Map();
+
+      const values = [];
+      for (const r of yearRows) {
+        currentDataByCode.set(Number(r.co_municipio), r);
+        values.push(r[metricMeta.key]);
+      }
+
+      const hasZeroClass = metricMeta.zeroSeparated === true;
+      const classifier = buildQuantileClassifier(values, metricMeta.decimals, hasZeroClass);
+
+      for (const feat of features) {
+        const row = currentDataByCode.get(feat.code);
+        const val = row ? row[metricMeta.key] : null;
+        const pathNode = pathByCode.get(feat.code);
+        if (!pathNode) continue;
+        pathNode.setAttribute('fill', classifier.colorFor(val));
+        const valStr = formatNumber(val, metricMeta.decimals);
+        pathNode.setAttribute('aria-label', `${feat.name}: ${metricMeta.label} em ${year} = ${valStr}`);
+        pathNode.setAttribute('aria-pressed', String(selectedCode === feat.code));
+      }
+
+      renderLegend(classifier.legend, metricMeta);
+      syncHighlightClasses();
+    }
+
+    function setZoom(delta) {
+      zoom = Math.max(1, Math.min(4.5, zoom * delta));
+      if (zoom <= 1.02) {
+        zoom = 1;
+        panX = 0;
+        panY = 0;
+      }
+      applyTransform();
+    }
+
+    function resetView() {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      applyTransform();
+    }
+
+    function setLabelsVisible(visible) {
+      showLabels = Boolean(visible);
+      labelLayer.style.display = showLabels ? '' : 'none';
+    }
+
+    function setHovered(code) {
+      hoveredCode = code;
+      syncHighlightClasses();
+    }
+
+    function setSelected(code) {
+      selectedCode = code;
+      for (const [c, pathNode] of pathByCode.entries()) {
+        pathNode.setAttribute('aria-pressed', String(selectedCode === c));
+      }
+      syncHighlightClasses();
+    }
+
+    applyTransform();
+
+    return Object.freeze({
+      update,
+      zoomIn: () => setZoom(1.3),
+      zoomOut: () => setZoom(0.77),
+      resetView,
+      setLabelsVisible,
+      setHovered,
+      setSelected,
+    });
   }
 
-  return Object.freeze({
-    INDICATORS,
-    init,
-    render,
-    setBasemap,
-    toggleLabels,
-    resetZoom,
-    goBack,
-    focusMunicipality,
-    focusSchool,
-    getValueForMun,
-    fmtInt,
+  Object.defineProperty(globalThis, 'AtlasCaririMap', {
+    value: Object.freeze({
+      createMapView,
+      buildQuantileClassifier,
+    }),
+    writable: false,
+    configurable: false,
+    enumerable: false,
   });
 })();
