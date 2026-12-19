@@ -23,22 +23,22 @@
 
   --primary: #24352d;
   --primary-hover: #31473d;
-  --olive: #566e22;
+  --olive: #4c631c;
   --olive-hover: #415418;
-  --olive-soft: rgba(86, 110, 34, 0.13);
+  --olive-soft: rgba(76, 99, 28, 0.13);
   --olive-on-dark: #9ec447;
 
   /* Ênfase Quente para Números, Percentuais e Título Destacado */
-  --accent: #566e22;
+  --accent: #4c631c;
   --accent-on-dark: #eb8b38;
-  --accent-soft: rgba(86, 110, 34, 0.12);
-  --warm-num: #c95412;
+  --accent-soft: rgba(76, 99, 28, 0.12);
+  --warm-num: #b54308;
   --warm-pct: #a35b00;
   --warm-alert: #bf2e26;
   --ochre: #d98a16;
 
   /* Grandezas Estatísticas Padronizadas (Zero Roxo / Zero Marrom) */
-  --stat-ativas: #566e22;
+  --stat-ativas: #4c631c;
   --stat-matriculas: #d97f14;
   --stat-docentes: #187a7c;
   --stat-razao: #d45316;

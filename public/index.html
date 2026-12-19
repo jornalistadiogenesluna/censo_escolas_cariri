@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://server.arcgisonline.com https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://*.google.com https://*.tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="theme-color" content="#24352d" />
   <title>Atlas da Educação Rural na Região do Cariri (2016–2025)</title>
   <meta name="description" content="Atlas geoespacial interativo das escolas rurais da Educação Básica nos 29 municípios da Região do Cariri (CE), com dados do Censo Escolar INEP 2016–2025." />
@@ -27,8 +27,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 
   <!-- Design System Tokens & App Styles -->
-  <link rel="stylesheet" href="css/tokens.css?v=20261218b" />
-  <link rel="stylesheet" href="css/styles.css?v=20261218b" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261218c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261218c" />
 </head>
 <body>
   <!-- HEADER -->
@@ -201,7 +201,7 @@
 
             <div id="sidebar-schools-section" class="section-card flex-fill" style="display:none;">
               <h3>
-                Escolas Rurais (View)
+                Escolas Rurais do Município
                 <span id="sidebar-school-count" class="badge badge-neutral">0</span>
               </h3>
               <input id="sidebar-school-search" type="search" placeholder="Filtrar escola por nome..." style="width:100%;margin-bottom:6px;flex-shrink:0;" />
@@ -316,13 +316,13 @@
       </div>
     </section>
 
-    <!-- 4. SCHOOL CATALOG VIEW (tb_escolas_rurais_mapa) -->
+    <!-- 4. SCHOOL CATALOG VIEW -->
     <section id="view-catalog" class="view-panel">
       <div class="page-scroll">
         <div class="container">
           <div class="page-title-row">
             <div>
-              <h2>Catálogo de Escolas Rurais (<code>tb_escolas_rurais_mapa</code>)</h2>
+              <h2>Catálogo de Escolas Rurais (2016–2025)</h2>
               <p>Exploração completa dos 6.445 registros anuais (900 escolas rurais únicas) filtrados para o Cariri.</p>
             </div>
             <button id="btn-export-cat-csv" class="btn btn-primary">⬇ Exportar Filtro (CSV)</button>

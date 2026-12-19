@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Builds the self-contained single-file HTML version and packages the complete
-GitHub Pages + Firebase Spark deployment folder into atlas-educacao-cariri.zip.
+Builds the self-contained single-file HTML version, mirrors public/ to docs/,
+and packages the GitHub Pages deployment folder into atlas-educacao-cariri.zip.
 """
 
 import shutil
@@ -62,9 +62,11 @@ def build_standalone():
     )
 
     inline_scripts = (
-        f"  <script>\n"
-        f"    window.__ATLAS_GEOJSON__ = {geojson_safe};\n"
-        f"    window.__ATLAS_DATA__ = {data_safe};\n"
+        f'  <script type="application/json" id="atlas-geojson-data">\n'
+        f"{geojson_safe}\n"
+        f"  </script>\n"
+        f'  <script type="application/json" id="atlas-payload-data">\n'
+        f"{data_safe}\n"
         f"  </script>\n"
         f"  <script>\n{js_bundle}\n  </script>"
     )
@@ -93,7 +95,12 @@ def build_zip():
         for path in sorted(BASE_DIR.rglob("*")):
             if path.is_dir():
                 continue
-            if "__pycache__" in path.parts or ".firebase" in path.parts or path.suffix == ".pyc":
+            if (
+                "__pycache__" in path.parts
+                or ".firebase" in path.parts
+                or path.name in {"firebase.json", ".firebaserc"}
+                or path.suffix == ".pyc"
+            ):
                 continue
             arcname = Path(BASE_DIR.name) / path.relative_to(BASE_DIR)
             zf.write(path, arcname.as_posix())

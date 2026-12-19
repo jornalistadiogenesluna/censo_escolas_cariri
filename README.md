@@ -13,28 +13,25 @@ Web App cartográfico e analítico sobre a evolução das **escolas rurais da Ed
    - Linha do tempo interativa (**2016–2025**) com botão de reprodução automática.
    - Classificação estatística selecionável: **Quebras Naturais (Jenks)** e **Quantis (5 classes)** + escalas divergentes centradas em zero para saldos/variações.
    - Filtro por Região Geográfica Imediata (**RGI Juazeiro do Norte** e **RGI Brejo Santo**).
-   - 4 mapas-base (CartoDB Claro, CartoDB Escuro, OpenStreetMap e Satélite Esri), rótulos opcionais e exportação de GeoJSON enriquecido pronto para QGIS.
-2. **Perfil Municipal & Escolas (`tb_escolas_rurais_mapa`)**
+   - 4 mapas-base (ESRI World Street Map, Carto Voyager, Google Satellite Hybrid e OpenStreetMap), filtros de pinos e exportação de GeoJSON enriquecido pronto para QGIS.
+2. **Perfil Municipal & Escolas Rurais (2016–2025)**
    - Clique em qualquer município para inspecionar KPIs decenais, série histórica de 10 anos e lista pesquisável das escolas rurais daquele município/ano.
-3. **Análise Regional & Benchmark (Cariri × Ceará × Brasil)**
-   - Série histórica empilhada (Ativas, Paralisadas, Extintas) × Matrículas, índice comparativo base `2016 = 100` (Cariri vs. Ceará vs. Brasil) e distribuição por dependência administrativa.
+3. **Análise Regional & Série Histórica (2016–2025)**
+   - Série histórica empilhada (Ativas, Paralisadas, Extintas) × Matrículas, evolução de inatividade (situações 2, 3 e 4 do Censo Escolar) e distribuição por dependência administrativa.
 4. **Ranking Municipal & Catálogo Completo (900 escolas únicas / 6.445 registros)**
    - Tabelas ordenáveis, busca por nome/código INEP, filtros combinados e exportação direta em **CSV (UTF-8 com BOM)**.
-5. **Analista IA Geoespacial (`@google/genai` — `gemini-4-hydrogen`)**
-   - Diagnósticos determinísticos automáticos + consulta interativa opcional via chave própria da Gemini API armazenada apenas em `sessionStorage` (100% client-side, compatível com planos gratuitos).
 
 ---
 
-## Metodologia Geoespacial e Views Utilizadas
+## Metodologia Geoespacial e Fontes de Dados
 
-- **Projeção original (`municipiosCariri.geojson`)**: `EPSG:10857` (SIRGAS 2000 / Brazil Albers Equal Area).
-- **Reprojeção Web (QGIS 3.44 / GDAL `ogr2ogr`)**: `EPSG:4326` (WGS 84), precisão de 5 casas decimais (~1,1 m), padrão RFC 7946.
-- **Views e tabelas filtradas do banco `escolas_rurais_app.db`** (para os 29 códigos IBGE do Cariri):
-  - `tb_escolas_rurais_mapa` *(VIEW)* — 6.445 registros escola-ano (900 escolas rurais únicas)
-  - `tb_resumo_municipio_periodo` — síntese decenal 2016–2025 dos 29 municípios
-  - `tb_resumo_municipio_ano` — 290 registros anuais (29 municípios × 10 anos)
-  - `tb_analise_geral_ano_uf` — benchmark estadual (Ceará)
-  - `tb_resumo_anual_mat_doc_esc` — benchmark nacional (Brasil)
+- **Projeção original (malha IBGE):** `EPSG:10857` (SIRGAS 2000 / Brazil Albers Equal Area).
+- **Reprojeção Web (QGIS / GDAL `ogr2ogr`):** `EPSG:4326` (WGS 84), precisão de 5 casas decimais (~1,1 m), padrão RFC 7946.
+- **Conjuntos consolidados (29 municípios da Região do Cariri — CE, Censo Escolar INEP 2016–2025):**
+  - Catálogo escola-ano — 6.445 registros (900 escolas rurais únicas) com geolocalização GPS oficial INEP / aproximação municipal
+  - Síntese decenal municipal (2016–2025) dos 29 municípios
+  - Série histórica anual municipal — 290 registros (29 municípios × 10 anos)
+  - Séries de referência estadual (Ceará) e nacional (Brasil)
 
 ---
 
@@ -42,26 +39,32 @@ Web App cartográfico e analítico sobre a evolução das **escolas rurais da Ed
 
 ```text
 atlas-educacao-cariri/
-├── public/                              # Raiz de hospedagem (GitHub Pages e Firebase Spark)
+├── public/                                    # Raiz de publicação (GitHub Pages)
 │   ├── index.html
 │   ├── 404.html
 │   ├── .nojekyll
-│   ├── css/styles.css
+│   ├── css/
+│   │   ├── tokens.css
+│   │   └── styles.css
 │   ├── js/
 │   │   ├── app.js
 │   │   ├── map.js
-│   │   ├── charts.js
-│   │   └── gemini-analyst.js
+│   │   └── charts.js
 │   └── data/
 │       ├── cariri_municipios_wgs84.geojson
+│       ├── cariri_escolas_pontos_wgs84.geojson
 │       └── cariri_dados.json
+├── docs/                                      # Espelho sincronizado de public/
 ├── standalone/
 │   └── atlas-educacao-cariri-standalone.html  # Versão HTML única autocontida (abre direto no navegador)
+├── design-system/
+│   ├── guidelines.md
+│   └── tokens.dtcg.json
 ├── scripts/
-│   └── build_data.py                    # Pipeline reproduzível ETL + GDAL/QGIS
+│   ├── build_data.py                          # Pipeline reproduzível ETL + GDAL/QGIS
+│   ├── enrich_schools_geo.py                  # Enriquecimento geoespacial das escolas
+│   └── build_release.py                       # Empacotamento standalone, espelho docs/ e ZIP
 ├── .github/workflows/deploy-gh-pages.yml
-├── firebase.json                        # Configuração Firebase Hosting (Plano Spark gratuito)
-├── .firebaserc
 └── README.md
 ```
 
@@ -82,13 +85,9 @@ python -m http.server 8080
 
 ---
 
-## Regra Fundamental de Deploy
-
-> **PROIBIDO DEPLOY NO FIREBASE HOSTING:** Este projeto **não deve** ser publicado no Firebase Hosting. A única hospedagem autorizada é o **GitHub Pages** (`https://jornalistadiogenesluna.github.io/censo_escolas_cariri/`).
-
----
-
 ## Deploy no GitHub Pages
+
+A única hospedagem autorizada para este projeto é o **GitHub Pages**.
 
 - **Repositório oficial:** `https://github.com/jornalistadiogenesluna/censo_escolas_cariri`
 - **URL publicada (GitHub Pages):** `https://jornalistadiogenesluna.github.io/censo_escolas_cariri/`

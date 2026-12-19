@@ -37,10 +37,16 @@
       .replace(/'/g, "&#39;");
 
   async function loadResources() {
-    if (window.__ATLAS_DATA__ && window.__ATLAS_GEOJSON__) {
-      DATA = window.__ATLAS_DATA__;
-      GEOJSON = window.__ATLAS_GEOJSON__;
-      return;
+    const gjEl = document.getElementById("atlas-geojson-data");
+    const dataEl = document.getElementById("atlas-payload-data");
+    if (gjEl && dataEl && gjEl.textContent.trim() && dataEl.textContent.trim()) {
+      try {
+        GEOJSON = JSON.parse(gjEl.textContent);
+        DATA = JSON.parse(dataEl.textContent);
+        return;
+      } catch {
+        // Fallback to network fetch if embedded payload cannot be parsed
+      }
     }
     const [gjRes, dataRes] = await Promise.all([
       fetch("data/cariri_municipios_wgs84.geojson"),
@@ -146,15 +152,15 @@
         const valCls = ind.diverging ? (num > 0 ? "delta-pos" : num < 0 ? "delta-neg" : "") : "";
         const isSel = state.selectedMun === r.cd;
         return `
-          <div class="mini-rank-row ${isSel ? "selected" : ""}" data-cd="${r.cd}" title="Clique para selecionar ${r.nome}">
-            <span class="mini-rank-pos">${i + 1}º</span>
+          <div class="mini-rank-row ${isSel ? "selected" : ""}" data-cd="${esc(r.cd)}" title="Clique para selecionar ${esc(r.nome)}">
+            <span class="mini-rank-pos">${esc(i + 1)}º</span>
             <div class="mini-rank-main">
-              <span class="mini-rank-name">${r.nome}</span>
+              <span class="mini-rank-name">${esc(r.nome)}</span>
               <div class="mini-rank-bar-bg">
                 <div class="mini-rank-bar ${barCls}" style="width:${pct.toFixed(1)}%"></div>
               </div>
             </div>
-            <span class="mini-rank-val tabular ${valCls}">${ind.format(r.val)}</span>
+            <span class="mini-rank-val tabular ${valCls}">${esc(ind.format(r.val))}</span>
           </div>
         `;
       })
@@ -233,33 +239,33 @@
     const a = DATA.anual[String(state.year)]?.[cd] || {};
 
     titleEl.textContent = p.NO_MUNICIPIO;
-    metaEl.innerHTML = `IBGE <span class="mono">${p.CO_MUNICIPIO}</span> · RGI ${p.NM_RGI} · ${fmtDec(p.AREA_KM2, 1)} km²`;
+    metaEl.innerHTML = `IBGE <span class="mono">${esc(p.CO_MUNICIPIO)}</span> · RGI ${esc(p.NM_RGI)} · ${esc(fmtDec(p.AREA_KM2, 1))} km²`;
     clearBtn.style.display = "inline-flex";
 
     statsEl.innerHTML = `
       <div class="stat-card">
-        <div class="s-label">Ativas (${state.year})</div>
-        <div class="s-val tabular">${fmtInt(a.ativas)}</div>
+        <div class="s-label">Ativas (${esc(state.year)})</div>
+        <div class="s-val tabular">${esc(fmtInt(a.ativas))}</div>
         <div class="s-delta ${p.saldo_ativas_2016_2025 < 0 ? "delta-neg" : p.saldo_ativas_2016_2025 > 0 ? "delta-pos" : "delta-neu"}">
-          16→25: ${p.ativas_2016}→${p.ativas_2025} (${fmtPct(p.var_pct_ativas_2016_2025)})
+          16→25: ${esc(p.ativas_2016)}→${esc(p.ativas_2025)} (${esc(fmtPct(p.var_pct_ativas_2016_2025))})
         </div>
       </div>
       <div class="stat-card">
-        <div class="s-label">Matrículas (${state.year})</div>
-        <div class="s-val tabular">${fmtInt(a.total_matriculas)}</div>
+        <div class="s-label">Matrículas (${esc(state.year)})</div>
+        <div class="s-val tabular">${esc(fmtInt(a.total_matriculas))}</div>
         <div class="s-delta ${p.var_pct_matriculas_2016_2025 < 0 ? "delta-neg" : "delta-pos"}">
-          16→25: ${fmtPct(p.var_pct_matriculas_2016_2025)}
+          16→25: ${esc(fmtPct(p.var_pct_matriculas_2016_2025))}
         </div>
       </div>
       <div class="stat-card">
-        <div class="s-label">Docentes (${state.year})</div>
-        <div class="s-val tabular">${fmtInt(a.total_docentes)}</div>
-        <div class="s-delta delta-neu">Razão ${fmtDec(a.razao_aluno_docente)} al./doc.</div>
+        <div class="s-label">Docentes (${esc(state.year)})</div>
+        <div class="s-val tabular">${esc(fmtInt(a.total_docentes))}</div>
+        <div class="s-delta delta-neu">Razão ${esc(fmtDec(a.razao_aluno_docente))} al./doc.</div>
       </div>
       <div class="stat-card">
         <div class="s-label">Densidade / Inativas</div>
-        <div class="s-val tabular">${fmtDec(a.densidade_ativas_100km2, 2)}</div>
-        <div class="s-delta delta-neu">esc./100 km² · ${fmtInt(a.inativas)} inativas</div>
+        <div class="s-val tabular">${esc(fmtDec(a.densidade_ativas_100km2, 2))}</div>
+        <div class="s-delta delta-neu">esc./100 km² · ${esc(fmtInt(a.inativas))} inativas</div>
       </div>
     `;
 
@@ -269,7 +275,7 @@
     });
     AtlasCharts.renderSidebarChart("sidebar-chart", munSeries, p.NO_MUNICIPIO);
 
-    // Schools list from VIEW tb_escolas_rurais_mapa for selected municipality & year
+    // Schools list for selected municipality & year
     schoolsSection.style.display = "flex";
     const searchVal = (document.getElementById("sidebar-school-search")?.value || "").toLowerCase().trim();
     const munSchools = DATA.escolas.filter(
@@ -277,7 +283,7 @@
     );
     schoolCountEl.textContent = `${munSchools.length} escolas (${state.year})`;
     if (munSchools.length === 0) {
-      schoolListEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 0;">Nenhuma escola encontrada com esse filtro em ${state.year}.</div>`;
+      schoolListEl.innerHTML = `<div style="font-size:0.8rem;color:var(--text-muted);padding:8px 0;">Nenhuma escola encontrada com esse filtro em ${esc(state.year)}.</div>`;
     } else {
       schoolListEl.innerHTML = munSchools
         .map((e) => {
@@ -322,8 +328,8 @@
     document.getElementById("an-kpi-row").innerHTML = `
       <div class="kpi-big">
         <div class="label">Escolas Únicas Catalogadas (2016–2025)</div>
-        <div class="value tabular">${fmtInt(DATA.metadata.total_escolas_unicas)}</div>
-        <div class="sub">${fmtInt(DATA.metadata.total_registros_view)} registros escola-ano na view tb_escolas_rurais_mapa</div>
+        <div class="value tabular">${esc(fmtInt(DATA.metadata.total_escolas_unicas))}</div>
+        <div class="sub">${esc(fmtInt(DATA.metadata.total_registros_view))} registros escola-ano no Censo Escolar INEP (2016–2025)</div>
       </div>
       <div class="kpi-big">
         <div class="label">Escolas Ativas (2016 → 2025)</div>
@@ -413,17 +419,17 @@
     tbody.innerHTML = rows
       .map(
         (r, i) => `
-        <tr class="clickable" data-cd="${r.cd}">
-          <td class="mono">${i + 1}</td>
-          <td><b>${r.nome}</b></td>
-          <td>${r.rgi}</td>
-          <td class="num tabular"><b>${ind.format(r.val)}</b></td>
-          <td class="num tabular">${fmtInt(r.ativas)}</td>
-          <td class="num tabular">${fmtInt(r.inativas)}</td>
-          <td class="num tabular">${fmtInt(r.matriculas)}</td>
-          <td class="num tabular">${fmtInt(r.docentes)}</td>
-          <td class="num tabular ${r.saldo < 0 ? "delta-neg" : r.saldo > 0 ? "delta-pos" : ""}">${r.saldo > 0 ? "+" : ""}${r.saldo} (${fmtPct(r.varPct)})</td>
-          <td class="num tabular">${fmtDec(r.area, 1)}</td>
+        <tr class="clickable" data-cd="${esc(r.cd)}">
+          <td class="mono">${esc(i + 1)}</td>
+          <td><b>${esc(r.nome)}</b></td>
+          <td>${esc(r.rgi)}</td>
+          <td class="num tabular"><b>${esc(ind.format(r.val))}</b></td>
+          <td class="num tabular">${esc(fmtInt(r.ativas))}</td>
+          <td class="num tabular">${esc(fmtInt(r.inativas))}</td>
+          <td class="num tabular">${esc(fmtInt(r.matriculas))}</td>
+          <td class="num tabular">${esc(fmtInt(r.docentes))}</td>
+          <td class="num tabular ${r.saldo < 0 ? "delta-neg" : r.saldo > 0 ? "delta-pos" : ""}">${esc(r.saldo > 0 ? `+${r.saldo}` : r.saldo)} (${esc(fmtPct(r.varPct))})</td>
+          <td class="num tabular">${esc(fmtDec(r.area, 1))}</td>
         </tr>
       `
       )

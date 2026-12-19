@@ -74,12 +74,29 @@ def reproject_geojson():
     return gj
 
 
+def open_readonly(db_path: Path) -> sqlite3.Connection:
+    resolved = db_path.resolve()
+    if not resolved.exists():
+        raise FileNotFoundError(f"Banco SQLite não encontrado: {resolved.name}")
+    uri_ro = f"{resolved.as_uri()}?mode=ro"
+    conn = sqlite3.connect(uri_ro, uri=True)
+    try:
+        conn.execute("SELECT name FROM sqlite_master LIMIT 1;").fetchone()
+        return conn
+    except sqlite3.OperationalError:
+        conn.close()
+        uri_imm = f"{resolved.as_uri()}?mode=ro&immutable=1"
+        conn = sqlite3.connect(uri_imm, uri=True)
+        conn.execute("SELECT name FROM sqlite_master LIMIT 1;").fetchone()
+        return conn
+
+
 def extract_database(gj):
     cariri_codes = sorted(int(f["properties"]["CD_MUN"]) for f in gj["features"])
     area_by_code = {int(f["properties"]["CD_MUN"]): float(f["properties"]["AREA_KM2"]) for f in gj["features"]}
     rgi_by_code = {int(f["properties"]["CD_MUN"]): f["properties"]["NM_RGI"] for f in gj["features"]}
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = open_readonly(DB_PATH)
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
     ph = ",".join("?" for _ in cariri_codes)
@@ -233,12 +250,9 @@ def extract_database(gj):
             "anos": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
             "total_escolas_unicas": len({e[1] for e in escolas}),
             "total_registros_view": len(escolas),
-            "views_utilizadas": [
-                "tb_escolas_rurais_mapa",
-                "tb_resumo_municipio_periodo",
-                "tb_resumo_municipio_ano",
-                "tb_analise_geral_ano_uf",
-                "tb_resumo_anual_mat_doc_esc",
+            "fontes": [
+                "Censo Escolar INEP 2016-2025 (Escolas Rurais)",
+                "Malha Municipal IBGE (29 municípios do Cariri)",
             ],
             "escolas_schema": [
                 "ano", "co_entidade", "no_entidade", "co_municipio",

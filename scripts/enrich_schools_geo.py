@@ -11,8 +11,10 @@ Geolocates all 900 unique rural schools in the Cariri region (2016–2025):
    public/data/cariri_escolas_pontos_wgs84.geojson.
 """
 
+import argparse
 import json
 import math
+import os
 import sqlite3
 import struct
 from pathlib import Path
@@ -23,9 +25,48 @@ DATA_JSON = DATA_DIR / "cariri_dados.json"
 MUN_GEOJSON = DATA_DIR / "cariri_municipios_wgs84.geojson"
 OUT_PTS_GEOJSON = DATA_DIR / "cariri_escolas_pontos_wgs84.geojson"
 
-SCRATCH = Path(r"C:\Users\dioge\.gemini\antigravity\brain\8ec9d6b8-0e87-45bb-8ee2-48b468a92ff0\scratch")
-GPKG_2023 = SCRATCH / "schools_2023.gpkg"
-GPKG_2020 = SCRATCH / "schools_2020.gpkg"
+DEFAULT_GPKG_DIR = BASE_DIR / "data" / "gpkg"
+GPKG_2023_NAME = "schools_2023.gpkg"
+GPKG_2020_NAME = "schools_2020.gpkg"
+
+
+def resolve_gpkg_dir(cli_gpkg_dir=None):
+    """Resolve GeoPackage directory via CLI --gpkg-dir, env GPKG_DIR, or relative fallback."""
+    if cli_gpkg_dir:
+        return Path(cli_gpkg_dir).expanduser()
+    env_dir = os.environ.get("GPKG_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser()
+    return DEFAULT_GPKG_DIR
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Geolocate Cariri rural schools using official INEP/geobr GeoPackages in READ_ONLY mode."
+    )
+    parser.add_argument(
+        "--gpkg-dir",
+        default=None,
+        help=(
+            "Directory containing schools_2023.gpkg and schools_2020.gpkg "
+            "(overrides GPKG_DIR env var; default: <project>/data/gpkg)."
+        ),
+    )
+    return parser.parse_args(argv)
+
+
+def _open_gpkg_readonly(gpkg_path):
+    """Open a GeoPackage strictly in READ_ONLY mode (mode=ro, fallback immutable=1)."""
+    base_uri = Path(gpkg_path).resolve().as_uri()
+    conn = None
+    try:
+        conn = sqlite3.connect(f"{base_uri}?mode=ro", uri=True)
+        conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+        return conn
+    except sqlite3.OperationalError:
+        if conn is not None:
+            conn.close()
+        return sqlite3.connect(f"{base_uri}?mode=ro&immutable=1", uri=True)
 
 
 def parse_gpkg_point(blob):
@@ -52,28 +93,34 @@ def parse_gpkg_point(blob):
 
 
 def extract_from_gpkg(gpkg_path, school_codes):
-    if not gpkg_path.exists():
+    gpkg_path = Path(gpkg_path)
+    if not gpkg_path.exists() or not school_codes:
         return {}
-    conn = sqlite3.connect(gpkg_path)
-    cur = conn.cursor()
-    layer = cur.execute("SELECT table_name FROM gpkg_contents").fetchone()[0]
-    cols = [r[1] for r in cur.execute(f'PRAGMA table_info("{layer}")').fetchall()]
-    code_col = "code_school" if "code_school" in cols else cols[1]
-    geom_col = "geom" if "geom" in cols else "geometry"
-    addr_col = "address" if "address" in cols else None
-    ph = ",".join("?" for _ in school_codes)
-    sel = f'"{code_col}", "{geom_col}"' + (f', "{addr_col}"' if addr_col else "")
-    out = {}
-    for r in cur.execute(f'SELECT {sel} FROM "{layer}" WHERE "{code_col}" IN ({ph})', list(school_codes)):
-        code = int(r[0])
-        pt = parse_gpkg_point(r[1])
-        addr = (r[2] or "").strip() if addr_col else ""
-        if pt:
-            out[code] = (pt[0], pt[1], addr)
-        elif addr and code not in out:
-            out[code] = (None, None, addr)
-    conn.close()
-    return out
+    conn = _open_gpkg_readonly(gpkg_path)
+    try:
+        cur = conn.cursor()
+        row = cur.execute("SELECT table_name FROM gpkg_contents").fetchone()
+        if not row:
+            return {}
+        layer = row[0]
+        cols = [r[1] for r in cur.execute(f'PRAGMA table_info("{layer}")').fetchall()]
+        code_col = "code_school" if "code_school" in cols else cols[1]
+        geom_col = "geom" if "geom" in cols else "geometry"
+        addr_col = "address" if "address" in cols else None
+        ph = ",".join("?" for _ in school_codes)
+        sel = f'"{code_col}", "{geom_col}"' + (f', "{addr_col}"' if addr_col else "")
+        out = {}
+        for r in cur.execute(f'SELECT {sel} FROM "{layer}" WHERE "{code_col}" IN ({ph})', list(school_codes)):
+            code = int(r[0])
+            pt = parse_gpkg_point(r[1])
+            addr = (r[2] or "").strip() if addr_col else ""
+            if pt:
+                out[code] = (pt[0], pt[1], addr)
+            elif addr and code not in out:
+                out[code] = (None, None, addr)
+        return out
+    finally:
+        conn.close()
 
 
 def point_in_ring(x, y, ring):
@@ -131,7 +178,12 @@ def deterministic_interior_point(geom, idx):
     return (round(cy, 6), round(cx, 6))
 
 
-def main():
+def main(argv=None):
+    args = parse_args(argv)
+    gpkg_dir = resolve_gpkg_dir(args.gpkg_dir)
+    gpkg_2023 = gpkg_dir / GPKG_2023_NAME
+    gpkg_2020 = gpkg_dir / GPKG_2020_NAME
+
     with open(DATA_JSON, "r", encoding="utf-8") as f:
         atlas = json.load(f)
     with open(MUN_GEOJSON, "r", encoding="utf-8") as f:
@@ -150,8 +202,14 @@ def main():
     all_codes = sorted(unique_schools.keys())
     print(f"[GEO] Total unique Cariri rural schools: {len(all_codes)}")
 
-    geo23 = extract_from_gpkg(GPKG_2023, all_codes)
-    geo20 = extract_from_gpkg(GPKG_2020, all_codes)
+    if not gpkg_2023.exists() and not gpkg_2020.exists():
+        print(
+            "[GEO] Warning: schools_2023.gpkg / schools_2020.gpkg not found "
+            "(configure --gpkg-dir or GPKG_DIR); using municipal interior fallback."
+        )
+
+    geo23 = extract_from_gpkg(gpkg_2023, all_codes)
+    geo20 = extract_from_gpkg(gpkg_2020, all_codes)
 
     escolas_geo = {}
     cnt_2023 = 0
@@ -180,15 +238,17 @@ def main():
             escolas_geo[str(code)] = [lat, lon, 0, addr]
             cnt_aprox += 1
 
+    pct_gps = ((cnt_2023 + cnt_2020) / len(all_codes) * 100) if all_codes else 0.0
     print(f"[GEO] Official INEP GPS (2023): {cnt_2023}")
     print(f"[GEO] Official INEP GPS (2020 fallback): {cnt_2020}")
-    print(f"[GEO] Total official GPS: {cnt_2023 + cnt_2020} ({(cnt_2023 + cnt_2020)/len(all_codes)*100:.1f}%)")
+    print(f"[GEO] Total official GPS: {cnt_2023 + cnt_2020} ({pct_gps:.1f}%)")
     print(f"[GEO] Municipal interior approx (no INEP GPS): {cnt_aprox}")
 
     # Stats for 2025 active schools
     ativas_25 = [e[1] for e in atlas["escolas"] if e[0] == 2025 and e[5] == 1]
     gps_25 = sum(1 for c in ativas_25 if escolas_geo[str(c)][2] == 1)
-    print(f"[GEO] 2025 active schools with official GPS: {gps_25}/{len(ativas_25)} ({gps_25/len(ativas_25)*100:.1f}%)")
+    pct_gps_25 = (gps_25 / len(ativas_25) * 100) if ativas_25 else 0.0
+    print(f"[GEO] 2025 active schools with official GPS: {gps_25}/{len(ativas_25)} ({pct_gps_25:.1f}%)")
 
     atlas["metadata"]["geolocalizacao"] = {
         "fonte_gps": "INEP / IPEA geobr (Catálogo de Escolas 2023 + 2020)",
@@ -202,7 +262,7 @@ def main():
 
     with open(DATA_JSON, "w", encoding="utf-8") as f:
         json.dump(atlas, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"[GEO] Updated {DATA_JSON} ({DATA_JSON.stat().st_size / 1024:.1f} KB)")
+    print(f"[GEO] Updated {DATA_JSON.relative_to(BASE_DIR)} ({DATA_JSON.stat().st_size / 1024:.1f} KB)")
 
     # Also write GeoJSON Point FeatureCollection for QGIS compatibility
     features = []
@@ -232,7 +292,7 @@ def main():
     pts_gj = {"type": "FeatureCollection", "features": features}
     with open(OUT_PTS_GEOJSON, "w", encoding="utf-8") as f:
         json.dump(pts_gj, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"[GEO] Saved {OUT_PTS_GEOJSON} ({OUT_PTS_GEOJSON.stat().st_size / 1024:.1f} KB)")
+    print(f"[GEO] Saved {OUT_PTS_GEOJSON.relative_to(BASE_DIR)} ({OUT_PTS_GEOJSON.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

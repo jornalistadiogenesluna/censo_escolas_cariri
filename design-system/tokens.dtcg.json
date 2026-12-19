@@ -24,11 +24,11 @@
       "textSubtle": { "$type": "color", "$value": "#55685b" },
       "chalkboard": { "$type": "color", "$value": "#24352d" },
       "chalkText": { "$type": "color", "$value": "#ebe2bc" },
-      "olive": { "$type": "color", "$value": "#566e22" },
+      "olive": { "$type": "color", "$value": "#4c631c" },
       "oliveHover": { "$type": "color", "$value": "#415418" },
       "oliveOnDark": { "$type": "color", "$value": "#9ec447" },
       "warmTitle": { "$type": "color", "$value": "#eb8b38" },
-      "numPrimary": { "$type": "color", "$value": "#c95412" },
+      "numPrimary": { "$type": "color", "$value": "#b54308" },
       "numSecondary": { "$type": "color", "$value": "#a35b00" },
       "numAlert": { "$type": "color", "$value": "#bf2e26" }
     },
@@ -51,7 +51,7 @@
       "numAlert": { "$type": "color", "$value": "#f26450" }
     },
     "statisticalStandard": {
-      "ativasLight": { "$type": "color", "$value": "#566e22" },
+      "ativasLight": { "$type": "color", "$value": "#4c631c" },
       "ativasDark": { "$type": "color", "$value": "#9ec447" },
       "matriculasLight": { "$type": "color", "$value": "#d97f14" },
       "matriculasDark": { "$type": "color", "$value": "#f2b838" },

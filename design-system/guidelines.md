@@ -4,8 +4,8 @@
 
 ## 1. Direção de Arte (Derivada da Imagem de Referência)
 - **Superfície-Assinatura**: Lousa verde-oliva fosca (`#24352d` no cabeçalho claro e `#17221d` / `#1f2e28` no modo escuro) com microtextura sutil de giz.
-- **Cor de Destaque Principal**: **Verde Oliva** (`#566e22` no claro / `#9ec447` no escuro), aplicada em estados ativos, realces de navegação, foco de teclado, bordas estruturais e indicadores de escolas ativas.
-- **Ênfase Quente para Números & Percentuais**: Todos os KPIs numéricos, percentuais, valores de ranking e badges de destaque utilizam tons quentes de alta legibilidade (`#c95412`, `#b0720c`, `#bf2e26` no claro; `#f59a3d`, `#f2c44d`, `#f26450` no escuro).
+- **Cor de Destaque Principal**: **Verde Oliva** (`#4c631c` no claro / `#9ec447` no escuro), aplicada em estados ativos, realces de navegação, foco de teclado, bordas estruturais e indicadores de escolas ativas.
+- **Ênfase Quente para Números & Percentuais**: Todos os KPIs numéricos, percentuais, valores de ranking e badges de destaque utilizam tons quentes de alta legibilidade (`#b54308`, `#a35b00`, `#bf2e26` no claro; `#f59a3d`, `#f2c44d`, `#f26450` no escuro).
 - **Destaque Tipográfico Editorial**: Título serifado (`Playfair Display`) com *"Educação Rural"* em laranja-giz quente (`#eb8b38` / `#f29640`) sobre a lousa verde-oliva, reproduzindo fielmente o contraste editorial da imagem de referência.
 
 ## 2. Invariantes Cromáticos Estritos
@@ -15,7 +15,7 @@
    - **Zero Marrom** em todo o sistema (neutros sempre em ardósia-oliva mineral, nunca terroso/marrom).
    - **Zero Branco Puro (`#fff` / `#ffffff`) em imagens, SVGs ou textos no modo escuro**: textos e traços claros utilizam creme-giz quente (`#ebe2bc` / `#e8dfb8`).
 3. **Consistência Semântica por Grandeza Estatística**:
-   - **Escolas Ativas**: Verde Oliva (`#566e22` / `#9ec447`)
+   - **Escolas Ativas**: Verde Oliva (`#4c631c` / `#9ec447`)
    - **Matrículas / Alunos**: Âmbar Dourado Quente (`#d97f14` / `#f2b838`)
    - **Docentes**: Azul-Petróleo Mineral (`#187a7c` / `#3ec4c0`)
    - **Razão Alunos/Docente**: Tangerina Quente (`#d45316` / `#f58634`)

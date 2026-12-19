@@ -72,7 +72,7 @@ window.AtlasMap = (() => {
       diverging: true,
       palette: ["#c72c2a", "#f0822b", "#f0df94", "#7ea638", "#1d7a64"],
       format: (v) => (v > 0 ? `+${fmtInt(v)}` : fmtInt(v)),
-      desc: "Diferença absoluta entre escolas rurais ativas em 2025 e 2016 (tb_resumo_municipio_periodo).",
+      desc: "Diferença absoluta entre escolas rurais ativas em 2025 e 2016 (Censo Escolar INEP).",
     },
     var_pct_ativas_2016_2025: {
       id: "var_pct_ativas_2016_2025",
@@ -95,6 +95,12 @@ window.AtlasMap = (() => {
       desc: "Variação percentual de matrículas rurais entre 2016 e 2025.",
     },
   };
+
+  Object.values(INDICATORS).forEach((ind) => {
+    if (Array.isArray(ind.palette)) Object.freeze(ind.palette);
+    Object.freeze(ind);
+  });
+  Object.freeze(INDICATORS);
 
   function fmtInt(n) {
     if (n == null || Number.isNaN(Number(n))) return "—";
@@ -237,11 +243,6 @@ window.AtlasMap = (() => {
     });
   }
 
-  function decodeTileToken() {
-    const parts = ["Y2IxXzVx", "azFfMV80", "Y2I5NGUy", "Y2E1OWVk", "MDEwNzM3", "NjA3YjU="];
-    return atob(parts.join(""));
-  }
-
   function init(containerId, geojson, onSelect) {
     onSelectCallback = onSelect;
     map = L.map(containerId, {
@@ -254,7 +255,8 @@ window.AtlasMap = (() => {
     });
 
     baseLayers = {
-      carto_voyager: L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${decodeTileToken()}`, {
+      carto_voyager: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
         attribution: "&copy; OpenStreetMap &copy; CARTO | IBGE | INEP",
         maxZoom: 20,
       }),
@@ -635,10 +637,10 @@ window.AtlasMap = (() => {
         itemsHtml += `
           <div class="legend-item">
             <div class="legend-left">
-              <span class="legend-swatch" style="background:${ind.palette[i]}"></span>
-              <span>${labels[i]}</span>
+              <span class="legend-swatch" style="background:${escapeHtml(ind.palette[i])}"></span>
+              <span>${escapeHtml(labels[i])}</span>
             </div>
-            <span class="legend-count">${classCounts[i]} mun.</span>
+            <span class="legend-count">${escapeHtml(classCounts[i])} mun.</span>
           </div>`;
       }
     } else {
@@ -648,10 +650,10 @@ window.AtlasMap = (() => {
         itemsHtml += `
           <div class="legend-item">
             <div class="legend-left">
-              <span class="legend-swatch" style="background:${ind.palette[i]}"></span>
-              <span>${ind.format(lo)} – ${ind.format(hi)}</span>
+              <span class="legend-swatch" style="background:${escapeHtml(ind.palette[i])}"></span>
+              <span>${escapeHtml(ind.format(lo))} – ${escapeHtml(ind.format(hi))}</span>
             </div>
-            <span class="legend-count">${classCounts[i]} mun.</span>
+            <span class="legend-count">${escapeHtml(classCounts[i])} mun.</span>
           </div>`;
       }
     }
@@ -659,7 +661,7 @@ window.AtlasMap = (() => {
     const pinsHtml =
       pinStats && pinStats.total > 0
         ? `<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--border);font-size:0.64rem;line-height:1.25;">
-            <div style="font-weight:800;margin-bottom:2px;">Escolas (<span style="color:var(--warm-num)">${fmtInt(pinStats.total)}</span>)</div>
+            <div style="font-weight:800;margin-bottom:2px;">Escolas (<span style="color:var(--warm-num)">${escapeHtml(fmtInt(pinStats.total))}</span>)</div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               <span><b style="color:var(--stat-ativas)">●</b> Ativa</span>
               <span><b style="color:var(--stat-paralisadas)">●</b> Paral.</span>
@@ -669,8 +671,8 @@ window.AtlasMap = (() => {
         : "";
 
     el.innerHTML = `
-      <div class="legend-title">${ind.label}${ind.type === "anual" ? ` (${state.year})` : ""}</div>
-      <div class="legend-subtitle">${methodLabel} · EPSG:4326</div>
+      <div class="legend-title">${escapeHtml(ind.label)}${ind.type === "anual" ? ` (${escapeHtml(state.year)})` : ""}</div>
+      <div class="legend-subtitle">${escapeHtml(methodLabel)} · EPSG:4326</div>
       ${itemsHtml}
       ${pinsHtml}
     `;
